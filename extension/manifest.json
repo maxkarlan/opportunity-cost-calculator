@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Opportunity Cost Calculator",
-  "version": "1.4",
-  "description": "Before you send ETH, shows what else that money buys, in units small enough to feel",
+  "version": "2.0",
+  "description": "Before you send ETH or pay for something online, shows what else that money buys, in units small enough to feel",
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://api.coingecko.com/*"],
   "content_scripts": [
@@ -14,8 +14,16 @@
     },
     {
       "matches": ["<all_urls>"],
-      "js": ["items.js", "content.js"],
-      "run_at": "document_start"
+      "js": ["main-world.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["items.js", "detect.js", "content.js"],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "background": {
@@ -23,6 +31,6 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Egg Calculator"
+    "default_title": "Opportunity Cost Calculator"
   }
 }

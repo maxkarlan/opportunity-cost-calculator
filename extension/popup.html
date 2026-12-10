@@ -39,7 +39,14 @@
 </head>
 <body>
   <h1>Opportunity Cost</h1>
-  <p class="sub">Before you send ETH, you'll see it measured in whichever of these gives a number you can picture.</p>
+  <p class="sub">Before you send ETH or pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
+  <div class="list">
+    <label class="item"><span class="name">Only ask about amounts over</span><span class="price">$<input id="min" type="text" inputmode="decimal" aria-label="Minimum purchase in USD"></span></label>
+  </div>
+  <div class="list" style="border-top:0">
+    <label class="item"><input type="checkbox" id="test"><span class="name">Test mode: show what it sees, buy nothing</span></label>
+  </div>
+  <p class="sub" id="spent" style="margin:10px 0 12px"></p>
   <div class="list" id="items"></div>
   <div class="footer">
     <span id="status">Saved</span>

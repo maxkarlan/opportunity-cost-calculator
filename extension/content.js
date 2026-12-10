@@ -1,24 +1,40 @@
-// Isolated-world content script: shows the comparison popup when inject.js reports an ETH-spending transaction.
-// Item ladder and picking logic live in items.js (loaded first via the manifest).
-const FALLBACK_ETH_PRICE = 3000;
+// Isolated-world content script. Three ways a spend reaches the popup:
+//   0. inject.js reports an ETH-spending wallet transaction
+//   1. main-world.js reports a browser payment sheet (Payment Request, Google Pay, Apple Pay)
+//   2. a click on a checkout's final "pay" button (detect.js)
+// Comparison items and picking logic live in items.js. Everything fails open.
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
-const HOLD_MS = 1400; // how long "Hold to send" must be held
-const approved = new Map(); // request id -> usd, for transactions the user chose to send
+const HOLD_MS = 1400;          // how long "Hold to pay" must be held
+const GRACE_MS = 10000;        // after you hold to pay, don't ask again for the same purchase
+const DEFAULT_MIN_AMOUNT = 20; // purchases under this (USD) are never interrupted
 
-let popupOpen = false;
-const queue = [];
+let minAmount = DEFAULT_MIN_AMOUNT;
+let enabled = true;
+let graceUntil = 0;
+let showing = null; // promise for the popup currently on screen
+let testMode = false;
+const HERE = location.hostname.replace(/^www\./, '');
+const IS_TOP = window.top === window;
 
-function getSettings() {
+function applySettings(s) {
+  if (!s) return;
+  if (typeof s.minAmount === 'number' && s.minAmount >= 0) minAmount = s.minAmount;
+  if (typeof s.enabled === 'boolean') enabled = s.enabled;
+  if (typeof s.testMode === 'boolean') setTestMode(s.testMode);
+}
+chrome.storage.local.get(['minAmount', 'enabled', 'testMode'], applySettings);
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.minAmount) minAmount = typeof changes.minAmount.newValue === 'number' ? changes.minAmount.newValue : DEFAULT_MIN_AMOUNT;
+  if (changes.enabled) enabled = changes.enabled.newValue !== false;
+  if (changes.testMode) setTestMode(changes.testMode.newValue === true);
+});
+
+function loadPopupData() {
   return new Promise((resolve) => {
-    chrome.storage.local.get(['itemOverrides', 'sentLog'], (stored) => {
+    chrome.storage.local.get(['itemOverrides', 'spendLog', 'sentLog'], (stored) => {
       const cutoff = Date.now() - THIRTY_DAYS;
-      const sent30 = ((stored && stored.sentLog) || []).filter((e) => e.t > cutoff).reduce((sum, e) => sum + e.usd, 0);
-      const items = eggResolveItems(stored && stored.itemOverrides);
-      chrome.runtime.sendMessage({ action: 'getEthPrice' }, (response) => {
-        void chrome.runtime.lastError;
-        const live = response && response.ethPrice;
-        resolve({ items, sent30, ethPrice: live || FALLBACK_ETH_PRICE, priceIsLive: !!live });
-      });
+      const spent30 = [...((stored && stored.spendLog) || []), ...((stored && stored.sentLog) || [])].filter((e) => e.t > cutoff).reduce((sum, e) => sum + e.usd, 0);
+      resolve({ items: eggResolveItems(stored && stored.itemOverrides), spent30 });
     });
   });
 }
@@ -35,10 +51,6 @@ function formatUsd0(n) {
   return n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 }
 
-function formatEth(n) {
-  return n.toLocaleString(undefined, { maximumFractionDigits: 6 });
-}
-
 function tilesHtml({ item, count }) {
   const shown = count < 10 ? Math.round(count * 2) / 2 : Math.round(count);
   if (shown < 0.5 || shown > 12) return '';
@@ -46,27 +58,26 @@ function tilesHtml({ item, count }) {
   const total = full + (shown % 1 ? 1 : 0);
   let html = '';
   for (let i = 0; i < total; i++) {
-    // While "Hold to send" is held, tiles disappear one by one from the last to the first
+    // While "Hold to pay" is held, tiles disappear one by one from the last to the first
     const delay = Math.round(((total - 1 - i) / total) * HOLD_MS * 0.85);
     html += `<span class="tile${i >= full ? ' half' : ''}" style="--d:${delay}ms"><span>${item.emoji}</span></span>`;
   }
   return `<div class="tiles" aria-hidden="true">${html}</div>`;
 }
 
-function showPopup(ethAmount, { items, sent30, ethPrice, priceIsLive }) {
+// ctx: { metaHtml, sendLabel, keepLabel } describes what is being spent and how the buttons read
+function showPopup(usd, { items, spent30 }, ctx) {
   return new Promise((resolve) => {
-    const usd = ethAmount * ethPrice;
     const pick = eggPickComparison(usd, items);
     if (!pick) { resolve('continue'); return; }
     const { best, alternatives } = pick;
     const head = eggParts(best);
     const alts = alternatives.map((a) => escapeHtml(eggLabel(a)));
     const altLine = alts.length ? `Or ${alts.join(', or ')}.` : '';
-    const ethNote = priceIsLive ? `ETH at ${formatUsd0(ethPrice)}` : `Live ETH price unavailable; estimated at ${formatUsd0(ethPrice)}`;
-    const sentLine = sent30 >= 1 ? `You've already sent about <b>${formatUsd0(sent30)}</b> in the last 30 days.` : '';
+    const sentLine = spent30 >= 1 ? `You've already spent about <b>${formatUsd0(spent30)}</b> in the last 30 days.` : '';
 
     const host = document.createElement('div');
-    host.id = 'egg-opportunity-host';
+    host.id = 'opp-cost-host';
     const root = host.attachShadow({ mode: 'closed' });
     root.innerHTML = `
       <style>
@@ -131,14 +142,14 @@ function showPopup(ethAmount, { items, sent30, ethPrice, priceIsLive }) {
         }
       </style>
       <dialog aria-labelledby="t">
-        <p class="meta" title="${escapeHtml(ethNote)}">Sending <b>${formatEth(ethAmount)} ETH</b> · about <b>${usd >= 100 ? formatUsd0(usd) : formatUsd(usd)}</b>${priceIsLive ? '' : ' (est.)'}</p>
+        <p class="meta">${ctx.metaHtml}</p>
         <h1 id="t">You're giving up ${escapeHtml(head.n)} ${escapeHtml(head.noun)}.</h1>
         ${tilesHtml(best)}
         ${altLine ? `<p class="alts">${altLine}</p>` : ''}
         ${sentLine ? `<p class="sent">${sentLine}</p>` : ''}
         <div class="foot">
-          <button class="send" aria-label="Hold to send"><span>Hold to send</span><span class="fill" aria-hidden="true">Hold to send</span></button>
-          <button class="keep">Keep my ETH</button>
+          <button class="send" aria-label="${ctx.sendLabel}"><span>${ctx.sendLabel}</span><span class="fill" aria-hidden="true">${ctx.sendLabel}</span></button>
+          <button class="keep">${ctx.keepLabel}</button>
         </div>
       </dialog>`;
 
@@ -166,7 +177,7 @@ function showPopup(ethAmount, { items, sent30, ethPrice, priceIsLive }) {
       holdTimer = setTimeout(() => finish('continue'), HOLD_MS);
     };
 
-    // Sending takes a deliberate press-and-hold; a quick click or a stray Enter does nothing
+    // Paying takes a deliberate press-and-hold; a quick click or a stray Enter does nothing
     send.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
       try { send.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
@@ -196,42 +207,252 @@ function showPopup(ethAmount, { items, sent30, ethPrice, priceIsLive }) {
   });
 }
 
-function recordSent(usd) {
-  chrome.storage.local.get(['sentLog'], (stored) => {
+function usdText(usd) {
+  return usd >= 100 ? formatUsd0(usd) : formatUsd(usd);
+}
+
+function purchaseCtx(usd, site) {
+  return { metaHtml: `Paying <b>${usdText(usd)}</b> on ${escapeHtml(site || HERE)}`, sendLabel: 'Hold to pay', keepLabel: 'Keep my money' };
+}
+
+function ethCtx(usd, ethAmount, priceIsLive) {
+  const eth = ethAmount.toLocaleString(undefined, { maximumFractionDigits: 6 });
+  return { metaHtml: `Sending <b>${eth} ETH</b> · about <b>${usdText(usd)}</b>${priceIsLive ? '' : ' (est.)'}`, sendLabel: 'Hold to send', keepLabel: 'Keep my ETH' };
+}
+
+function recordSpend(usd, site) {
+  chrome.storage.local.get(['spendLog'], (stored) => {
     const cutoff = Date.now() - THIRTY_DAYS;
-    const log = ((stored && stored.sentLog) || []).filter((e) => e.t > cutoff);
-    log.push({ t: Date.now(), usd: Math.round(usd * 100) / 100 });
-    chrome.storage.local.set({ sentLog: log });
+    const log = ((stored && stored.spendLog) || []).filter((e) => e.t > cutoff);
+    log.push({ t: Date.now(), usd: Math.round(usd * 100) / 100, site: site || HERE });
+    chrome.storage.local.set({ spendLog: log });
   });
 }
 
-async function processQueue() {
-  if (popupOpen || queue.length === 0) return;
-  popupOpen = true;
-  const { id, ethAmount } = queue.shift();
-  let decision = 'continue';
-  try {
-    const settings = await getSettings();
-    decision = await showPopup(ethAmount, settings);
-    if (decision === 'continue') approved.set(id, ethAmount * settings.ethPrice);
-  } catch (e) {
-    console.warn('Opportunity cost popup failed, letting the transaction through:', e);
-  }
-  window.postMessage({ type: 'EGG_TX_DECISION', id, decision }, '*');
-  popupOpen = false;
-  processQueue();
+// The popup needs room. A checkout inside a small embedded frame asks the top page to show it instead.
+function canShowHere() {
+  return IS_TOP || (window.innerWidth >= 440 && window.innerHeight >= 400);
 }
 
-window.addEventListener('message', (event) => {
+function shouldAsk(usd) {
+  return enabled && usd >= minAmount && Date.now() > graceUntil;
+}
+
+function showSomewhere(usd, ctx) {
+  if (canShowHere()) return loadPopupData().then((data) => showPopup(usd, data, ctx || purchaseCtx(usd)));
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({ type: 'oc-show', usd, site: HERE }, (response) => {
+      // No answer (extension reloaded, top page can't run scripts): let the purchase through
+      resolve(chrome.runtime.lastError || !response ? 'continue' : response.decision);
+    });
+  });
+}
+
+// Shows the popup (one at a time) and resolves to 'continue' or 'cancel'.
+// ethCtxOrNull is set for wallet transactions: no grace period, and the spend is recorded
+// later, once the wallet actually accepts the transaction.
+async function gate(usd, ethCtxOrNull) {
+  if (ethCtxOrNull ? !(enabled && usd >= minAmount) : !shouldAsk(usd)) return 'continue';
+  if (showing) return showing;
+  showing = (async () => {
+    try {
+      const decision = await showSomewhere(usd, ethCtxOrNull);
+      if (decision !== 'continue') return decision;
+      if (testMode) {
+        toast('Test mode: that would have gone through. Nothing was bought.');
+        return 'cancel';
+      }
+      if (!ethCtxOrNull) {
+        graceUntil = Date.now() + GRACE_MS;
+        recordSpend(usd);
+      }
+      return decision;
+    } catch (e) {
+      console.warn('Opportunity cost popup failed, letting the purchase through:', e);
+      return testMode ? 'cancel' : 'continue';
+    } finally {
+      showing = null;
+    }
+  })();
+  return showing;
+}
+
+// The top page shows popups (and test-mode notes) on behalf of small embedded frames
+if (IS_TOP) {
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (!message) return false;
+    if (message.type === 'oc-show-top') {
+      loadPopupData()
+        .then((data) => showPopup(message.usd, data, purchaseCtx(message.usd, message.site)))
+        .then((decision) => sendResponse({ decision }), () => sendResponse({ decision: 'continue' }));
+      return true;
+    }
+    if (message.type === 'oc-toast-top') toast(message.text);
+    return false;
+  });
+}
+
+// 0. ETH transactions reported by inject.js
+const FALLBACK_ETH_PRICE = 3000;
+const approvedEth = new Map(); // request id -> usd, for transactions you held to send
+
+function getEthPrice() {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({ action: 'getEthPrice' }, (response) => {
+      void chrome.runtime.lastError;
+      const live = response && response.ethPrice;
+      resolve({ ethPrice: live || FALLBACK_ETH_PRICE, priceIsLive: !!live });
+    });
+  });
+}
+
+window.addEventListener('message', async (event) => {
   if (event.source !== window || !event.data) return;
-  if (event.data.type === 'EGG_TX_SENT' && approved.has(event.data.id)) {
-    recordSent(approved.get(event.data.id));
-    approved.delete(event.data.id);
+  if (event.data.type === 'EGG_TX_SENT' && approvedEth.has(event.data.id)) {
+    recordSpend(approvedEth.get(event.data.id), 'ETH'); // the wallet accepted it
+    approvedEth.delete(event.data.id);
     return;
   }
   if (event.data.type !== 'EGG_TX_REQUEST') return;
   const { id, ethAmount } = event.data;
   if (typeof id !== 'string' || !(ethAmount > 0)) return;
-  queue.push({ id, ethAmount });
-  processQueue();
+  let decision = 'continue';
+  try {
+    const { ethPrice, priceIsLive } = await getEthPrice();
+    const usd = ethAmount * ethPrice;
+    decision = await gate(usd, ethCtx(usd, ethAmount, priceIsLive));
+    if (decision === 'continue') approvedEth.set(id, usd);
+  } catch (e) {
+    console.warn('Opportunity cost popup failed, letting the transaction through:', e);
+  }
+  window.postMessage({ type: 'EGG_TX_DECISION', id, decision }, '*');
 });
+
+// 1. Payment sheets reported by main-world.js
+window.addEventListener('message', async (event) => {
+  if (event.source !== window || !event.data || event.data.type !== 'OPP_COST_REQUEST') return;
+  const { id, amount, currency } = event.data;
+  if (typeof id !== 'string') return;
+  // Only US dollars for now; other currencies pass through untouched
+  let decision = 'continue';
+  if (currency === 'USD' && amount > 0) decision = await gate(amount);
+  else if (testMode) toast(`Test mode: a ${currency} payment sheet was detected. Only US dollars are supported, so no popup.`);
+  window.postMessage({ type: 'OPP_COST_DECISION', id, decision }, '*');
+});
+
+// 2. Clicks on a checkout's final pay button
+window.addEventListener('click', (event) => {
+  if (!event.isTrusted || !enabled) return; // includes our own replayed click
+  let button, total;
+  try {
+    button = ocFindPurchaseButton(event.target);
+    if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+    total = ocFindTotal(button);
+  } catch (e) {
+    return;
+  }
+  if (testMode && (!total || total < minAmount)) {
+    // Test mode never lets a recognized pay button through, and says why no popup would show
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    toast(total
+      ? `Test mode: total ${formatUsd(total)} is under your ${formatUsd0(minAmount)} minimum, so no popup. Click blocked.`
+      : 'Test mode: pay button recognized, but no dollar total found, so no popup would show. Click blocked.');
+    return;
+  }
+  if (!total || !shouldAsk(total)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  gate(total).then((decision) => {
+    if (decision !== 'continue' || !button.isConnected) return;
+    button.click(); // replay the click the site never saw
+  });
+}, true);
+
+// --- Test mode: show what the extension sees on this page, and buy nothing ---
+let toastHost = null;
+function toast(text) {
+  if (!canShowHere()) {
+    chrome.runtime.sendMessage({ type: 'oc-toast', text }, () => void chrome.runtime.lastError);
+    return;
+  }
+  if (toastHost) toastHost.remove();
+  toastHost = document.createElement('div');
+  toastHost.id = 'opp-cost-toast';
+  const root = toastHost.attachShadow({ mode: 'closed' });
+  root.innerHTML = `<style>
+      div { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; max-width: min(520px, calc(100vw - 32px));
+        background: #111; color: #fff; padding: 10px 14px; border-radius: 10px; font: 13px/1.4 system-ui, sans-serif;
+        box-shadow: 0 8px 24px rgba(0,0,0,.3); pointer-events: none; }
+    </style><div role="status"></div>`;
+  root.querySelector('div').textContent = text;
+  (document.body || document.documentElement).appendChild(toastHost);
+  const mine = toastHost;
+  setTimeout(() => mine.remove(), 6000);
+}
+
+let badgeHost = null;
+let badgeText = null;
+let scanTimer = null;
+let outlined = null;
+
+function scanForTestBadge() {
+  let button = null;
+  let total = null;
+  try {
+    for (const el of document.querySelectorAll('button, input[type="submit"], input[type="button"], [role="button"]')) {
+      if (!ocVisible(el)) continue;
+      const hit = ocFindPurchaseButton(el);
+      if (hit) { button = hit; break; }
+    }
+    if (button) total = ocFindTotal(button);
+  } catch (e) { /* ignore */ }
+
+  if (outlined && outlined !== button) { outlined.style.outline = outlined.dataset.ocOutline || ''; outlined = null; }
+  if (button && outlined !== button) {
+    button.dataset.ocOutline = button.style.outline;
+    button.style.outline = '3px solid #c2410c';
+    outlined = button;
+  }
+  if (!button && !IS_TOP) { if (badgeHost) badgeHost.style.display = 'none'; return; }
+  if (!badgeHost) {
+    badgeHost = document.createElement('div');
+    badgeHost.id = 'opp-cost-badge';
+    const root = badgeHost.attachShadow({ mode: 'closed' });
+    root.innerHTML = `<style>
+        div { position: fixed; left: 12px; bottom: 12px; z-index: 2147483646; max-width: min(360px, calc(100vw - 24px));
+          background: #fff; color: #111; padding: 8px 12px; border-radius: 10px; font: 12px/1.45 system-ui, sans-serif;
+          box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 8px 24px rgba(0,0,0,.18); pointer-events: none; white-space: pre-line; }
+        b { color: #c2410c; }
+      </style><div><b>Opportunity Cost test mode</b>\n<span></span></div>`;
+    badgeText = root.querySelector('span');
+    (document.body || document.documentElement).appendChild(badgeHost);
+  }
+  badgeHost.style.display = '';
+  let lines;
+  if (!button) {
+    lines = 'No pay button recognized on this page yet.\nA purchase here would NOT be caught (payment sheets like Apple Pay still are).'
+      + (document.querySelector('iframe') ? '\nEmbedded frames are checked separately and outline their own button.' : '');
+  } else {
+    const label = ocText(button).slice(0, 40) || 'pay button';
+    lines = `Pay button: "${label}" (outlined)\n`;
+    if (!total) lines += 'Total: not found. No popup would show.\n';
+    else if (total < minAmount) lines += `Total: ${formatUsd(total)}, under your ${formatUsd0(minAmount)} minimum. No popup would show.\n`;
+    else lines += `Total: ${formatUsd(total)}. The popup will show.\n`;
+    lines += 'Clicking it is safe: nothing will be bought.';
+  }
+  badgeText.textContent = lines;
+}
+
+function setTestMode(on) {
+  testMode = on;
+  clearInterval(scanTimer);
+  scanTimer = null;
+  if (on) {
+    const start = () => { scanForTestBadge(); scanTimer = setInterval(scanForTestBadge, 1500); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    if (badgeHost) { badgeHost.remove(); badgeHost = null; }
+    if (outlined) { outlined.style.outline = outlined.dataset.ocOutline || ''; outlined = null; }
+  }
+}
