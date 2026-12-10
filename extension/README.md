@@ -1,0 +1,40 @@
+# Opportunity Cost Calculator
+
+A Chrome extension that pauses you right before you spend, and shows what else that money buys in a
+unit small enough to picture ("You're giving up 5 nights in a London hotel"). It covers ETH wallet
+transactions and ordinary online purchases.
+
+## What it catches
+
+1. **ETH transactions** (`inject.js`): wraps the wallet provider (`window.ethereum` and EIP-6963
+   wallets) and steps in before any `eth_sendTransaction` that sends ETH.
+2. **Browser payment sheets** (`main-world.js`): `PaymentRequest.show`, Google Pay's
+   `loadPaymentData`, Apple Pay's `ApplePaySession.begin`. These carry the exact total.
+3. **Checkout buttons** (`detect.js`): the final pay button on Amazon, Shopify, Stripe and PayPal
+   checkouts, plus a generic detector (a button like "Place order" on a payment page with a dollar total).
+
+A checkout inside a small embedded frame asks the top page to show the popup (`background.js` relays).
+It fails open: no button, no dollar total, or any error lets the spend through.
+
+## The nudge
+
+Loss-framed headline, one tile per unit, press-and-hold (1.4s) to go ahead while the tiles disappear,
+keeping your money as the default, and one running total of what you held through in the last 30 days.
+
+## Settings (toolbar icon)
+
+- Minimum amount to ask about (default $20; applies to ETH too)
+- Test mode: a badge shows which pay button and total it sees, and a recognized pay button or
+  transaction never goes through
+- Which comparison items to use, and their prices
+
+## Limits
+
+- US dollars only for card purchases; other currencies pass through.
+- Can't see purchases in phone apps or auto-renewing subscriptions.
+- The 30-day total counts ETH the wallet accepted and purchases you held to pay, not confirmed charges.
+- PayPal's live checkout and real MetaMask are not yet verified.
+
+## Install
+
+chrome://extensions → Developer mode → Load unpacked → select this folder.

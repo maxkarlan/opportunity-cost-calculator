@@ -68,3 +68,29 @@ document.getElementById('reset').addEventListener('click', async () => {
 });
 
 load();
+
+// Minimum purchase amount and the 30-day total
+const minInput = document.getElementById('min');
+chrome.storage.local.get(['minAmount', 'spendLog', 'sentLog'], ({ minAmount, spendLog = [], sentLog = [] }) => {
+  spendLog = [...spendLog, ...sentLog];
+  minInput.value = typeof minAmount === 'number' ? minAmount : 20;
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const recent = spendLog.filter((e) => e.t > cutoff);
+  const total = recent.reduce((sum, e) => sum + e.usd, 0);
+  document.getElementById('spent').textContent = recent.length
+    ? `Last 30 days: ${total.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })} across ${recent.length} time${recent.length === 1 ? '' : 's'} you held to pay or send.`
+    : 'Nothing held through yet.';
+});
+minInput.addEventListener('change', async () => {
+  const v = parseFloat(minInput.value.replace(/[^0-9.]/g, ''));
+  if (v >= 0) { minInput.value = v; await chrome.storage.local.set({ minAmount: v }); flash('Saved'); }
+  else { minInput.value = 20; flash('Enter a dollar amount'); }
+});
+
+// Test mode
+const testBox = document.getElementById('test');
+chrome.storage.local.get(['testMode'], ({ testMode }) => { testBox.checked = testMode === true; });
+testBox.addEventListener('change', async () => {
+  await chrome.storage.local.set({ testMode: testBox.checked });
+  flash(testBox.checked ? 'Test mode on' : 'Test mode off');
+});
