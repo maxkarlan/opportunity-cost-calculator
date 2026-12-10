@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #fff; --fg: #111; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0,0,0,.07);
+      --field: transparent; --field-hover: rgba(0,0,0,.04); --accent: #111;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1a1a1a; --fg: #f2f2f2; --muted: #a0a0a0; --faint: #6e6e6e; --line: rgba(255,255,255,.08);
+        --field-hover: rgba(255,255,255,.06); --accent: #f2f2f2; }
+    }
+    * { box-sizing: border-box; }
+    body { width: 320px; margin: 0; padding: 16px 16px 12px; background: var(--bg); color: var(--fg);
+      font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    h1 { font-size: 14px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); margin: 0 0 12px; text-wrap: pretty; }
+    .list { border-top: 1px solid var(--line); }
+    .item { display: flex; align-items: center; gap: 10px; height: 34px; border-bottom: 1px solid var(--line); cursor: default; }
+    .item input[type=checkbox] { margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 120ms ease; }
+    .item.off .name { color: var(--faint); }
+    .price { display: flex; align-items: center; color: var(--faint); font-variant-numeric: tabular-nums; }
+    .price input { width: 72px; height: 24px; padding: 0 6px; border: 0; border-radius: 5px; background: var(--field);
+      color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; text-align: right; outline: none;
+      -moz-appearance: textfield; transition: background-color 120ms ease; }
+    .price input::-webkit-inner-spin-button, .price input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .price input:hover { background: var(--field-hover); }
+    .price input:focus { background: var(--field-hover); box-shadow: inset 0 0 0 1px var(--faint); }
+    .item.off .price input { color: var(--faint); }
+    .footer { display: flex; justify-content: space-between; align-items: center; height: 28px; margin-top: 8px; font-size: 12px; }
+    #status { color: var(--muted); opacity: 0; transition: opacity 150ms ease; }
+    #status.show { opacity: 1; }
+    button { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; padding: 0; }
+    @media (hover: hover) { button:hover { color: var(--fg); } }
+  </style>
+</head>
+<body>
+  <h1>Opportunity Cost</h1>
+  <p class="sub">Before you send ETH, you'll see it measured in whichever of these gives a number you can picture.</p>
+  <div class="list" id="items"></div>
+  <div class="footer">
+    <span id="status">Saved</span>
+    <button id="reset">Reset</button>
+  </div>
+  <script src="items.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
