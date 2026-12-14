@@ -1,28 +1,95 @@
 // Shared by content.js and popup.js.
-// A ladder of everyday-to-big-ticket purchases. For any amount, we pick the item that gives a
-// small, easy-to-picture count ("6 nights in London"), not a huge one ("6,000 eggs").
-// Prices are rough US/2026 ballparks; users can edit them in the toolbar popup.
+// A wide list of things money buys, from everyday treats to big-ticket items to giving.
+// For any amount we pick something that gives a small, easy-to-picture count ("6 nights in London"),
+// never a huge one ("6,000 eggs"); giving is the exception and shows its real count. We vary the pick so the same amount doesn't always read the same.
+// Prices are rough US ballparks. Giving prices are rough per-unit costs reported by charity
+// evaluators and water charities. Every price is editable in the toolbar popup.
+const EGG_CATEGORIES = [
+  { id: 'give', label: 'Giving' },
+  { id: 'food', label: 'Food and drink' },
+  { id: 'fun', label: 'Fun' },
+  { id: 'stuff', label: 'Things' },
+  { id: 'travel', label: 'Travel' },
+  { id: 'living', label: 'Living' }
+];
+
+// whole: true means the count is never shown as a half (you can't half-fund a surgery)
 const EGG_DEFAULT_ITEMS = [
-  { id: 'egg',      emoji: '🥚', one: 'egg',                          many: 'eggs',                          price: 0.25 },
-  { id: 'coffee',   emoji: '☕', one: 'latte',                        many: 'lattes',                        price: 6 },
-  { id: 'burrito',  emoji: '🌯', one: 'burrito',                      many: 'burritos',                      price: 13 },
-  { id: 'movie',    emoji: '🎬', one: 'movie ticket',                 many: 'movie tickets',                 price: 16 },
-  { id: 'dinner',   emoji: '🍝', one: 'nice dinner for two',          many: 'nice dinners for two',          price: 120 },
-  { id: 'concert',  emoji: '🎤', one: 'concert ticket',               many: 'concert tickets',               price: 180 },
-  { id: 'london',   emoji: '🛏️', one: 'night in a London hotel',      many: 'nights in a London hotel',      price: 300 },
-  { id: 'flight',   emoji: '✈️', one: 'round-trip flight to Europe',  many: 'round-trip flights to Europe',  price: 900 },
-  { id: 'rent',     emoji: '🏠', one: 'month of rent',                many: 'months of rent',                price: 1800 },
-  { id: 'tokyo',    emoji: '🗼', one: 'week-long trip to Tokyo',      many: 'week-long trips to Tokyo',      price: 4000 },
-  { id: 'car',      emoji: '🚗', one: 'used car',                     many: 'used cars',                     price: 25000 },
-  { id: 'tesla',    emoji: '⚡', one: 'new Tesla Model 3',            many: 'new Tesla Model 3s',            price: 42000 },
-  { id: 'downpay',  emoji: '🔑', one: 'house down payment',           many: 'house down payments',           price: 85000 },
-  { id: 'house',    emoji: '🏡', one: 'median US house',              many: 'median US houses',              price: 420000 }
+  // Giving. Shown in its plain unit with the real count ("1,500 kids dewormed for a year"):
+  // the size of that number is the point, so the small-count rule doesn't apply here.
+  { id: 'deworm1',   cat: 'give', whole: true, emoji: '💊', one: 'kid dewormed for a year',                           many: 'kids dewormed for a year',                             price: 1 },
+  { id: 'vitamina',  cat: 'give', whole: true, emoji: '🧡', one: 'kid given vitamin A for a year',                    many: 'kids given vitamin A for a year',                      price: 2 },
+  { id: 'bednet',    cat: 'give', whole: true, emoji: '🛏️', one: 'malaria bed net',                                   many: 'malaria bed nets',                                     price: 5 },
+  { id: 'smc1',      cat: 'give', whole: true, emoji: '🦟', one: 'kid given malaria pills for a rainy season',        many: 'kids given malaria pills for a rainy season',      price: 7 },
+  { id: 'cataract',  cat: 'give', whole: true, emoji: '👁️', one: 'sight-restoring cataract surgery',                  many: 'sight-restoring cataract surgeries',                   price: 100 },
+  { id: 'cleft',     cat: 'give', whole: true, emoji: '🙂', one: 'cleft-repair surgery for a kid',                    many: 'cleft-repair surgeries for kids',                      price: 250 },
+  { id: 'cash',      cat: 'give', whole: true, emoji: '🤝', one: 'year of cash support for a family in extreme poverty', many: 'years of cash support for a family in extreme poverty', price: 1000 },
+  { id: 'life',      cat: 'give', whole: true, emoji: '❤️', one: "kid's life saved, by charity evaluators' estimates", many: "kids' lives saved, by charity evaluators' estimates", price: 5000 },
+  { id: 'well',      cat: 'give', whole: true, emoji: '💧', one: 'clean-water well for a village',                    many: 'clean-water wells for villages',                       price: 10000 },
+
+  // Food and drink
+  { id: 'egg',       cat: 'food', emoji: '🥚', one: 'egg',                          many: 'eggs',                          price: 0.3 },
+  { id: 'coffee',    cat: 'food', emoji: '☕', one: 'latte',                        many: 'lattes',                        price: 6 },
+  { id: 'beer',      cat: 'food', emoji: '🍺', one: 'pint at a bar',                many: 'pints at a bar',                price: 8 },
+  { id: 'burrito',   cat: 'food', emoji: '🌯', one: 'burrito',                      many: 'burritos',                      price: 13 },
+  { id: 'pizza',     cat: 'food', emoji: '🍕', one: 'large pizza',                  many: 'large pizzas',                  price: 22 },
+  { id: 'sushi',     cat: 'food', emoji: '🍣', one: 'sushi dinner',                 many: 'sushi dinners',                 price: 45 },
+  { id: 'dinner',    cat: 'food', emoji: '🍝', one: 'nice dinner for two',          many: 'nice dinners for two',          price: 120 },
+  { id: 'groceries', cat: 'food', emoji: '🛒', one: 'week of groceries',            many: 'weeks of groceries',            price: 150 },
+  { id: 'tasting',   cat: 'food', emoji: '🍷', one: 'tasting-menu dinner for two',  many: 'tasting-menu dinners for two',  price: 450 },
+
+  // Fun
+  { id: 'movie',     cat: 'fun', emoji: '🎬', one: 'movie ticket',                  many: 'movie tickets',                 price: 16 },
+  { id: 'book',      cat: 'fun', emoji: '📚', one: 'new paperback',                 many: 'new paperbacks',                price: 18 },
+  { id: 'streaming', cat: 'fun', emoji: '📺', one: 'month of streaming',            many: 'months of streaming',           price: 18 },
+  { id: 'game',      cat: 'fun', emoji: '🎮', one: 'new video game',                many: 'new video games',               price: 70 },
+  { id: 'massage',   cat: 'fun', emoji: '💆', one: 'hour-long massage',             many: 'hour-long massages',            price: 110 },
+  { id: 'concert',   cat: 'fun', emoji: '🎤', one: 'concert ticket',                many: 'concert tickets',               price: 180 },
+  { id: 'ski',       cat: 'fun', emoji: '⛷️', one: 'day of skiing',                 many: 'days of skiing',                price: 200 },
+  { id: 'festival',  cat: 'fun', emoji: '🎪', one: 'music festival weekend pass',   many: 'music festival weekend passes', price: 450 },
+
+  // Things
+  { id: 'jeans',     cat: 'stuff', emoji: '👖', one: 'pair of jeans',               many: 'pairs of jeans',                price: 60 },
+  { id: 'sneakers',  cat: 'stuff', emoji: '👟', one: 'pair of running shoes',       many: 'pairs of running shoes',        price: 130 },
+  { id: 'earbuds',   cat: 'stuff', emoji: '🎧', one: 'pair of wireless earbuds',    many: 'pairs of wireless earbuds',     price: 180 },
+  { id: 'console',   cat: 'stuff', emoji: '🕹️', one: 'game console',                many: 'game consoles',                 price: 500 },
+  { id: 'phone',     cat: 'stuff', emoji: '📱', one: 'new flagship phone',          many: 'new flagship phones',           price: 1000 },
+  { id: 'laptop',    cat: 'stuff', emoji: '💻', one: 'new laptop',                  many: 'new laptops',                   price: 1200 },
+  { id: 'ebike',     cat: 'stuff', emoji: '🚲', one: 'e-bike',                      many: 'e-bikes',                       price: 1800 },
+  { id: 'car',       cat: 'stuff', emoji: '🚗', one: 'used car',                    many: 'used cars',                     price: 25000 },
+  { id: 'tesla',     cat: 'stuff', emoji: '⚡', one: 'new Tesla Model 3',           many: 'new Tesla Model 3s',            price: 42000 },
+
+  // Travel
+  { id: 'gas',       cat: 'travel', emoji: '⛽', one: 'tank of gas',                 many: 'tanks of gas',                  price: 50 },
+  { id: 'london',    cat: 'travel', emoji: '🛏️', one: 'night in a London hotel',     many: 'nights in a London hotel',      price: 300 },
+  { id: 'domestic',  cat: 'travel', emoji: '🛫', one: 'round-trip domestic flight',  many: 'round-trip domestic flights',   price: 350 },
+  { id: 'weekend',   cat: 'travel', emoji: '🏖️', one: 'weekend getaway',             many: 'weekend getaways',              price: 800 },
+  { id: 'flight',    cat: 'travel', emoji: '✈️', one: 'round-trip flight to Europe', many: 'round-trip flights to Europe',  price: 900 },
+  { id: 'tokyo',     cat: 'travel', emoji: '🗼', one: 'week-long trip to Tokyo',     many: 'week-long trips to Tokyo',      price: 4000 },
+  { id: 'honeymoon', cat: 'travel', emoji: '🏝️', one: 'two-week honeymoon',          many: 'two-week honeymoons',           price: 9000 },
+
+  // Living
+  { id: 'gym',       cat: 'living', emoji: '🏋️', one: 'month at the gym',            many: 'months at the gym',             price: 50 },
+  { id: 'utilities', cat: 'living', emoji: '💡', one: 'month of utilities',          many: 'months of utilities',           price: 200 },
+  { id: 'carpay',    cat: 'living', emoji: '🚙', one: 'monthly car payment',         many: 'monthly car payments',          price: 550 },
+  { id: 'daycare',   cat: 'living', emoji: '🧸', one: 'month of daycare',            many: 'months of daycare',             price: 1300 },
+  { id: 'rent',      cat: 'living', emoji: '🏠', one: 'month of rent',               many: 'months of rent',                price: 1800 },
+  { id: 'college',   cat: 'living', emoji: '🎓', one: 'semester of community college', many: 'semesters of community college', price: 2000 },
+  { id: 'tuition',   cat: 'living', emoji: '🎓', one: 'year of in-state tuition',    many: 'years of in-state tuition',     price: 11500 },
+  { id: 'rentyear',  cat: 'living', emoji: '🏢', one: 'year of rent',                many: 'years of rent',                 price: 21600 },
+  { id: 'salary',    cat: 'living', emoji: '💼', one: 'year of a median US salary',  many: 'years of a median US salary',   price: 62000 },
+  { id: 'downpay',   cat: 'living', emoji: '🔑', one: 'house down payment',          many: 'house down payments',           price: 85000 },
+  { id: 'house',     cat: 'living', emoji: '🏡', one: 'median US house',             many: 'median US houses',              price: 420000 }
 ];
 
 // The sweet spot: counts between about 2 and 10 are easiest to feel.
 const EGG_TARGET_COUNT = 4;
+const EGG_MIN_COUNT = 1.5;
+const EGG_MAX_COUNT = 12;
+const EGG_GIVE_WEIGHT = 1;            // giving items are equally likely among themselves
+const EGG_GIVE_HEADLINE_RATE = 0.25; // how often the headline is a giving comparison
 
-// Merge user overrides ({ [id]: { price, enabled } }) into the default ladder.
+// Merge user overrides ({ [id]: { price, enabled } }) into the default list.
 function eggResolveItems(overrides) {
   overrides = overrides || {};
   return EGG_DEFAULT_ITEMS.map((item) => {
@@ -32,26 +99,77 @@ function eggResolveItems(overrides) {
       price: o.price > 0 ? o.price : item.price,
       enabled: o.enabled !== false
     };
-  }).filter((i) => i.enabled).sort((a, b) => a.price - b.price);
+  }).filter((i) => i.enabled);
 }
 
-// Returns { best, alternatives } where best is the item whose count lands closest to the target.
-function eggPickComparison(usd, items) {
+function eggWeightedPick(list, rnd) {
+  const total = list.reduce((sum, c) => sum + c.weight, 0);
+  let r = rnd() * total;
+  for (const c of list) {
+    r -= c.weight;
+    if (r <= 0) return c;
+  }
+  return list[list.length - 1];
+}
+
+// Returns { best, alternatives }.
+// Every item that lands on a small count is a candidate; the headline is drawn at random among
+// them (favoring counts near the target, skipping recently shown ones). Under an everyday headline
+// the two alternatives come from other categories, one of them giving; under a giving headline
+// the alternatives are giving too.
+function eggPickComparison(usd, items, recent, rnd) {
   if (!items.length || !(usd > 0)) return null;
-  const scored = items.map((item) => {
-    const count = usd / item.price;
-    // log-distance from the target; anything under 1 is penalized heavily
-    const score = Math.abs(Math.log(count / EGG_TARGET_COUNT)) + (count < 1 ? 5 : 0);
-    return { item, count, score };
+  recent = recent || [];
+  rnd = rnd || Math.random;
+
+  const all = items.map((item) => {
+    const raw = usd / item.price;
+    const count = item.whole ? Math.floor(raw) : raw;
+    const give = item.cat === 'give';
+    // Giving has no "too many": 1,500 kids is as good a comparison as 6 surgeries
+    const score = count < 1 ? 99 : give ? 0 : Math.abs(Math.log(count / EGG_TARGET_COUNT));
+    return { item, count, score, weight: give ? EGG_GIVE_WEIGHT : Math.exp(-1.5 * score) };
   });
-  scored.sort((a, b) => a.score - b.score);
-  const best = scored[0];
-  const idx = items.indexOf(best.item);
-  const neighbors = [items[idx - 1], items[idx + 1]]
-    .filter(Boolean)
-    .map((item) => ({ item, count: usd / item.price }))
-    .filter((c) => c.count >= 1);
-  return { best, alternatives: neighbors };
+
+  const affordable = all.filter((c) => c.count >= 1).sort((a, b) => a.score - b.score);
+  if (!affordable.length) {
+    // Less than one of even the cheapest thing
+    const cheapest = all.slice().sort((a, b) => a.item.price - b.item.price)[0];
+    return { best: { ...cheapest, count: usd / cheapest.item.price }, alternatives: [] };
+  }
+
+  let pool = affordable.filter((c) => c.item.cat === 'give' || (c.count >= EGG_MIN_COUNT && c.count <= EGG_MAX_COUNT));
+  if (pool.length < 3) pool = affordable.slice(0, Math.max(3, pool.length));
+
+  // Headline: giving about one time in four, an everyday comparison otherwise
+  const giving = pool.filter((c) => c.item.cat === 'give');
+  const everyday = pool.filter((c) => c.item.cat !== 'give');
+  const side = giving.length && (!everyday.length || rnd() < EGG_GIVE_HEADLINE_RATE) ? giving : everyday;
+  const fresh = side.filter((c) => !recent.includes(c.item.id));
+  const best = eggWeightedPick(fresh.length ? fresh : side, rnd);
+
+  const alternatives = [];
+  const take = (filter) => {
+    const options = pool.filter((c) => c !== best && !alternatives.includes(c) && filter(c));
+    if (!options.length) return false;
+    alternatives.push(eggWeightedPick(options, rnd));
+    return true;
+  };
+  const usedCats = () => [best.item.cat, ...alternatives.map((a) => a.item.cat)];
+  if (best.item.cat === 'give') {
+    // Under a giving headline, only other giving: a ski trip doesn't belong next to bed nets
+    while (alternatives.length < 2 && take((c) => c.item.cat === 'give')) { /* keep taking */ }
+    return { best, alternatives };
+  }
+  // Under an everyday headline: one giving comparison whenever one fits
+  take((c) => c.item.cat === 'give');
+  while (alternatives.length < 2) {
+    if (take((c) => c.item.cat !== 'give' && !usedCats().includes(c.item.cat))) continue;
+    if (take((c) => !usedCats().includes(c.item.cat))) continue;
+    if (take(() => true)) continue;
+    break;
+  }
+  return { best, alternatives };
 }
 
 function eggFormatCount(count) {

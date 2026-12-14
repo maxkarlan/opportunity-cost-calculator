@@ -21,6 +21,14 @@ It fails open: no button, no dollar total, or any error lets the spend through.
 Loss-framed headline, one tile per unit, press-and-hold (1.4s) to go ahead while the tiles disappear,
 keeping your money as the default, and one running total of what you held through in the last 30 days.
 
+## Comparisons
+
+About 65 comparisons across food, fun, things, travel, living and giving (`items.js`). Each popup
+shows one, drawn at random from everything that lands on a small count, skipping recent headlines.
+Giving comparisons (bed nets, malaria pills, deworming, wells and more) show their real count
+("1,500 kids dewormed for a year"), appear about one time in four, and carry a link to give the same
+amount through GiveDirectly, which also calls off the purchase. Giving prices are rough ballparks.
+
 ## Settings (toolbar icon)
 
 - Minimum amount to ask about (default $20; applies to ETH too)
