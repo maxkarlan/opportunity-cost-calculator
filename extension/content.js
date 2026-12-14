@@ -31,10 +31,10 @@ chrome.storage.onChanged.addListener((changes) => {
 
 function loadPopupData() {
   return new Promise((resolve) => {
-    chrome.storage.local.get(['itemOverrides', 'spendLog', 'sentLog'], (stored) => {
+    chrome.storage.local.get(['itemOverrides', 'spendLog', 'sentLog', 'recentItems'], (stored) => {
       const cutoff = Date.now() - THIRTY_DAYS;
       const spent30 = [...((stored && stored.spendLog) || []), ...((stored && stored.sentLog) || [])].filter((e) => e.t > cutoff).reduce((sum, e) => sum + e.usd, 0);
-      resolve({ items: eggResolveItems(stored && stored.itemOverrides), spent30 });
+      resolve({ items: eggResolveItems(stored && stored.itemOverrides), spent30, recent: (stored && stored.recentItems) || [] });
     });
   });
 }
@@ -66,14 +66,19 @@ function tilesHtml({ item, count }) {
 }
 
 // ctx: { metaHtml, sendLabel, keepLabel } describes what is being spent and how the buttons read
-function showPopup(usd, { items, spent30 }, ctx) {
+function showPopup(usd, { items, spent30, recent }, ctx) {
   return new Promise((resolve) => {
-    const pick = eggPickComparison(usd, items);
+    const pick = eggPickComparison(usd, items, recent);
     if (!pick) { resolve('continue'); return; }
-    const { best, alternatives } = pick;
+    const { best } = pick; // one comparison only: no "or …" line under the headline
     const head = eggParts(best);
-    const alts = alternatives.map((a) => escapeHtml(eggLabel(a)));
-    const altLine = alts.length ? `Or ${alts.join(', or ')}.` : '';
+    // Remember the last few headlines so the same amount doesn't keep reading the same way
+    chrome.storage.local.set({ recentItems: [best.item.id, ...(recent || []).filter((id) => id !== best.item.id)].slice(0, 8) });
+    const isGiving = best.item.cat === 'give';
+    const lead = isGiving ? "That's" : "You're giving up";
+    // On a giving popup, offer to give the same amount instead (whole dollars)
+    const donateAmount = Math.max(1, Math.round(usd));
+    const donateUrl = `https://donate.givedirectly.org/?frequency=once&amountChosen=${donateAmount}`;
     const sentLine = spent30 >= 1 ? `You've already spent about <b>${formatUsd0(spent30)}</b> in the last 30 days.` : '';
 
     const host = document.createElement('div');
@@ -115,8 +120,13 @@ function showPopup(usd, { items, spent30 }, ctx) {
         .tile.half > span { clip-path: inset(0 50% 0 0); }
         /* Holding "send" makes the things you're giving up disappear, one at a time */
         .holding .tile { opacity: .12; transform: scale(.88); transition-delay: var(--d); }
-        .alts { margin: 14px 0 0; color: var(--muted); text-wrap: pretty; }
-        .sent { margin: 6px 0 0; color: var(--muted); }
+        .give { margin: 16px 0 0; }
+        .give a { color: var(--fg); font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
+          text-decoration-color: var(--muted); cursor: pointer; border-radius: 4px; }
+        .give a::after { content: ' \\2192'; }
+        .give a:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
+        @media (hover: hover) and (pointer: fine) { .give a:hover { text-decoration-color: var(--fg); } }
+        .sent { margin: 14px 0 0; color: var(--muted); }
         .sent b { color: var(--warn); font-weight: 500; font-variant-numeric: tabular-nums; }
         .foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px;
           margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -143,9 +153,9 @@ function showPopup(usd, { items, spent30 }, ctx) {
       </style>
       <dialog aria-labelledby="t">
         <p class="meta">${ctx.metaHtml}</p>
-        <h1 id="t">You're giving up ${escapeHtml(head.n)} ${escapeHtml(head.noun)}.</h1>
+        <h1 id="t">${lead} ${escapeHtml(head.n)} ${escapeHtml(head.noun)}.</h1>
         ${tilesHtml(best)}
-        ${altLine ? `<p class="alts">${altLine}</p>` : ''}
+        ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">Give ${formatUsd0(donateAmount)} through GiveDirectly instead</a></p>` : ''}
         ${sentLine ? `<p class="sent">${sentLine}</p>` : ''}
         <div class="foot">
           <button class="send" aria-label="${ctx.sendLabel}"><span>${ctx.sendLabel}</span><span class="fill" aria-hidden="true">${ctx.sendLabel}</span></button>
@@ -192,6 +202,15 @@ function showPopup(usd, { items, spent30 }, ctx) {
     send.addEventListener('contextmenu', (e) => e.preventDefault());
 
     root.querySelector('.keep').addEventListener('click', () => finish('cancel'));
+    const donate = root.querySelector('.give a');
+    if (donate) {
+      // Opens the donation page in a new tab and calls off this purchase
+      donate.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.open(donateUrl, '_blank', 'noopener,noreferrer');
+        finish('cancel');
+      });
+    }
     dialog.addEventListener('cancel', (e) => { e.preventDefault(); finish('cancel'); }); // Esc key
     // Stop the page's own listeners (focus traps, outside-click handlers) from seeing our events
     for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click', 'keydown', 'keyup', 'focusin']) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Opportunity Cost Calculator",
-  "version": "2.0",
+  "version": "2.5",
   "description": "Before you send ETH or pay for something online, shows what else that money buys, in units small enough to feel",
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://api.coingecko.com/*"],

@@ -23,7 +23,16 @@ async function save(id, patch) {
 
 function render(overrides) {
   list.textContent = '';
-  for (const item of EGG_DEFAULT_ITEMS) {
+  const ordered = EGG_CATEGORIES.flatMap((cat) => EGG_DEFAULT_ITEMS.filter((i) => i.cat === cat.id).sort((a, b) => a.price - b.price));
+  let lastCat = null;
+  for (const item of ordered) {
+    if (item.cat !== lastCat) {
+      lastCat = item.cat;
+      const header = document.createElement('div');
+      header.className = 'cat';
+      header.textContent = EGG_CATEGORIES.find((c) => c.id === item.cat).label;
+      list.appendChild(header);
+    }
     const o = overrides[item.id] || {};
     const enabled = o.enabled !== false;
     const row = document.createElement('label');
