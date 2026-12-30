@@ -103,3 +103,18 @@ testBox.addEventListener('change', async () => {
   await chrome.storage.local.set({ testMode: testBox.checked });
   flash(testBox.checked ? 'Test mode on' : 'Test mode off');
 });
+
+// On/off switch. Off until the first-run page has been agreed to.
+const onBox = document.getElementById('on');
+chrome.storage.local.get(['enabled', 'consented'], ({ enabled, consented }) => {
+  onBox.checked = consented === true && enabled !== false;
+  onBox.disabled = consented !== true;
+  document.getElementById('setup').hidden = consented === true;
+});
+onBox.addEventListener('change', async () => {
+  await chrome.storage.local.set({ enabled: onBox.checked });
+  flash(onBox.checked ? 'On' : 'Off');
+});
+document.getElementById('open-setup').addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+});

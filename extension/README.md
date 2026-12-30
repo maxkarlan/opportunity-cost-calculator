@@ -7,7 +7,8 @@ transactions and ordinary online purchases.
 ## What it catches
 
 1. **ETH transactions** (`inject.js`): wraps the wallet provider (`window.ethereum` and EIP-6963
-   wallets) and steps in before any `eth_sendTransaction` that sends ETH.
+   wallets) and steps in before any `eth_sendTransaction` that sends ETH, on Ethereum and the layer-2
+   networks that use ETH. Other coins (POL, BNB, testnets) pass through.
 2. **Browser payment sheets** (`main-world.js`): `PaymentRequest.show`, Google Pay's
    `loadPaymentData`, Apple Pay's `ApplePaySession.begin`. These carry the exact total.
 3. **Checkout buttons** (`detect.js`): the final pay button on Amazon, Shopify, Stripe and PayPal
@@ -23,7 +24,7 @@ keeping your money as the default, and one running total of what you held throug
 
 ## Comparisons
 
-About 65 comparisons across food, fun, things, travel, living and giving (`items.js`). Each popup
+More than 50 comparisons across food, fun, things, travel, living and giving (`items.js`). Each popup
 shows one, drawn at random from everything that lands on a small count, skipping recent headlines.
 Giving comparisons (bed nets, malaria pills, deworming, wells and more) show their real count
 ("1,500 kids dewormed for a year"), appear about one time in four, and carry a link to give the same
@@ -31,6 +32,7 @@ amount through GiveDirectly, which also calls off the purchase. Giving prices ar
 
 ## Settings (toolbar icon)
 
+- On/off switch. The extension stays off until you agree on the page that opens after install
 - Minimum amount to ask about (default $20; applies to ETH too)
 - Test mode: a badge shows which pay button and total it sees, and a recognized pay button or
   transaction never goes through
@@ -38,7 +40,7 @@ amount through GiveDirectly, which also calls off the purchase. Giving prices ar
 
 ## Limits
 
-- US dollars only for card purchases; other currencies pass through.
+- US dollars only for card purchases; other currencies, including other countries' dollars, pass through.
 - Can't see purchases in phone apps or auto-renewing subscriptions.
 - The 30-day total counts ETH the wallet accepted and purchases you held to pay, not confirmed charges.
 - PayPal's live checkout and real MetaMask are not yet verified.

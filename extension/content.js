@@ -9,10 +9,12 @@ const GRACE_MS = 10000;        // after you hold to pay, don't ask again for the
 const DEFAULT_MIN_AMOUNT = 20; // purchases under this (USD) are never interrupted
 
 let minAmount = DEFAULT_MIN_AMOUNT;
-let enabled = true;
+let enabled = true;             // the on/off switch in the toolbar popup
+let consented = false;          // set on the first-run page; nothing runs before that
 let graceUntil = 0;
 let showing = null; // promise for the popup currently on screen
-let testMode = false;
+let testWanted = false; // the test mode setting
+let testMode = false;   // test mode is running (needs the extension to be on)
 const HERE = location.hostname.replace(/^www\./, '');
 const IS_TOP = window.top === window;
 
@@ -20,13 +22,19 @@ function applySettings(s) {
   if (!s) return;
   if (typeof s.minAmount === 'number' && s.minAmount >= 0) minAmount = s.minAmount;
   if (typeof s.enabled === 'boolean') enabled = s.enabled;
-  if (typeof s.testMode === 'boolean') setTestMode(s.testMode);
+  consented = s.consented === true;
+  setTestMode(s.testMode === true);
 }
-chrome.storage.local.get(['minAmount', 'enabled', 'testMode'], applySettings);
+const settingsReady = new Promise((resolve) => {
+  chrome.storage.local.get(['minAmount', 'enabled', 'testMode', 'consented'], (s) => { applySettings(s); resolve(); });
+});
+function isOn() { return consented && enabled; }
 chrome.storage.onChanged.addListener((changes) => {
   if (changes.minAmount) minAmount = typeof changes.minAmount.newValue === 'number' ? changes.minAmount.newValue : DEFAULT_MIN_AMOUNT;
   if (changes.enabled) enabled = changes.enabled.newValue !== false;
-  if (changes.testMode) setTestMode(changes.testMode.newValue === true);
+  if (changes.consented) consented = changes.consented.newValue === true;
+  if (changes.testMode) testWanted = changes.testMode.newValue === true;
+  if (changes.testMode || changes.enabled || changes.consented) setTestMode(testWanted);
 });
 
 function loadPopupData() {
@@ -157,6 +165,7 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
         ${tilesHtml(best)}
         ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">Give ${formatUsd0(donateAmount)} through GiveDirectly instead</a></p>` : ''}
         ${sentLine ? `<p class="sent">${sentLine}</p>` : ''}
+        ${ctx.credit ? `<p class="sent">${escapeHtml(ctx.credit)}</p>` : ''}
         <div class="foot">
           <button class="send" aria-label="${ctx.sendLabel}"><span>${ctx.sendLabel}</span><span class="fill" aria-hidden="true">${ctx.sendLabel}</span></button>
           <button class="keep">${ctx.keepLabel}</button>
@@ -236,14 +245,15 @@ function purchaseCtx(usd, site) {
 
 function ethCtx(usd, ethAmount, priceIsLive) {
   const eth = ethAmount.toLocaleString(undefined, { maximumFractionDigits: 6 });
-  return { metaHtml: `Sending <b>${eth} ETH</b> · about <b>${usdText(usd)}</b>${priceIsLive ? '' : ' (est.)'}`, sendLabel: 'Hold to send', keepLabel: 'Keep my ETH' };
+  return { metaHtml: `Sending <b>${eth} ETH</b> · about <b>${usdText(usd)}</b>${priceIsLive ? '' : ' (est.)'}`, sendLabel: 'Hold to send', keepLabel: 'Keep my ETH', credit: priceIsLive ? 'ETH price powered by CoinGecko' : '' };
 }
 
-function recordSpend(usd, site) {
+// Only the amount and the time are kept, for the 30-day total. The site is not saved.
+function recordSpend(usd) {
   chrome.storage.local.get(['spendLog'], (stored) => {
     const cutoff = Date.now() - THIRTY_DAYS;
     const log = ((stored && stored.spendLog) || []).filter((e) => e.t > cutoff);
-    log.push({ t: Date.now(), usd: Math.round(usd * 100) / 100, site: site || HERE });
+    log.push({ t: Date.now(), usd: Math.round(usd * 100) / 100 });
     chrome.storage.local.set({ spendLog: log });
   });
 }
@@ -254,7 +264,7 @@ function canShowHere() {
 }
 
 function shouldAsk(usd) {
-  return enabled && usd >= minAmount && Date.now() > graceUntil;
+  return isOn() && usd >= minAmount && Date.now() > graceUntil;
 }
 
 function showSomewhere(usd, ctx) {
@@ -271,7 +281,12 @@ function showSomewhere(usd, ctx) {
 // ethCtxOrNull is set for wallet transactions: no grace period, and the spend is recorded
 // later, once the wallet actually accepts the transaction.
 async function gate(usd, ethCtxOrNull) {
-  if (ethCtxOrNull ? !(enabled && usd >= minAmount) : !shouldAsk(usd)) return 'continue';
+  await settingsReady;
+  if (testMode && usd < minAmount) {
+    toast(`Test mode: ${formatUsd(usd)} is under your ${formatUsd0(minAmount)} minimum, so no popup. Payment blocked.`);
+    return 'cancel';
+  }
+  if (ethCtxOrNull ? !(isOn() && usd >= minAmount) : !shouldAsk(usd)) return 'continue';
   if (showing) return showing;
   showing = (async () => {
     try {
@@ -328,19 +343,25 @@ function getEthPrice() {
 window.addEventListener('message', async (event) => {
   if (event.source !== window || !event.data) return;
   if (event.data.type === 'EGG_TX_SENT' && approvedEth.has(event.data.id)) {
-    recordSpend(approvedEth.get(event.data.id), 'ETH'); // the wallet accepted it
+    recordSpend(approvedEth.get(event.data.id)); // the wallet accepted it
     approvedEth.delete(event.data.id);
     return;
   }
   if (event.data.type !== 'EGG_TX_REQUEST') return;
-  const { id, ethAmount } = event.data;
+  const { id, ethAmount, isEth } = event.data;
   if (typeof id !== 'string' || !(ethAmount > 0)) return;
   let decision = 'continue';
   try {
-    const { ethPrice, priceIsLive } = await getEthPrice();
-    const usd = ethAmount * ethPrice;
-    decision = await gate(usd, ethCtx(usd, ethAmount, priceIsLive));
-    if (decision === 'continue') approvedEth.set(id, usd);
+    await settingsReady;
+    if (isOn() && isEth) {
+      const { ethPrice, priceIsLive } = await getEthPrice();
+      const usd = ethAmount * ethPrice;
+      decision = await gate(usd, ethCtx(usd, ethAmount, priceIsLive));
+      if (decision === 'continue') approvedEth.set(id, usd);
+    } else if (testMode) {
+      toast('Test mode: this wallet is on a network that does not use ETH, so no popup. Transaction blocked.');
+      decision = 'cancel';
+    }
   } catch (e) {
     console.warn('Opportunity cost popup failed, letting the transaction through:', e);
   }
@@ -354,14 +375,18 @@ window.addEventListener('message', async (event) => {
   if (typeof id !== 'string') return;
   // Only US dollars for now; other currencies pass through untouched
   let decision = 'continue';
+  await settingsReady;
   if (currency === 'USD' && amount > 0) decision = await gate(amount);
-  else if (testMode) toast(`Test mode: a ${currency} payment sheet was detected. Only US dollars are supported, so no popup.`);
+  else if (testMode) {
+    toast(`Test mode: a ${currency} payment sheet was detected. Only US dollars are supported, so no popup. Payment blocked.`);
+    decision = 'cancel';
+  }
   window.postMessage({ type: 'OPP_COST_DECISION', id, decision }, '*');
 });
 
 // 2. Clicks on a checkout's final pay button
 window.addEventListener('click', (event) => {
-  if (!event.isTrusted || !enabled) return; // includes our own replayed click
+  if (!event.isTrusted || !isOn()) return; // includes our own replayed click
   let button, total;
   try {
     button = ocFindPurchaseButton(event.target);
@@ -463,7 +488,9 @@ function scanForTestBadge() {
   badgeText.textContent = lines;
 }
 
-function setTestMode(on) {
+function setTestMode(wanted) {
+  testWanted = wanted;
+  const on = wanted && isOn();
   testMode = on;
   clearInterval(scanTimer);
   scanTimer = null;

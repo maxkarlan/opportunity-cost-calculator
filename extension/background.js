@@ -1,46 +1,43 @@
-// Background service worker: keeps a cached ETH/USD price in storage.
+// Background service worker: first-run page, ETH/USD price on demand, and the relay between frames.
 const PRICE_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd';
-const STALE_MS = 10 * 60 * 1000;
+const STALE_MS = 10 * 60 * 1000;           // reuse a price this fresh without asking again
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;    // never use a price older than this
+const FETCH_TIMEOUT_MS = 4000;
 
-async function updateEthPrice() {
+// The price is only fetched when you are about to send ETH, never on a schedule.
+async function getEthPrice() {
+  const { ethPrice, ethPriceUpdatedAt = 0 } = await chrome.storage.local.get(['ethPrice', 'ethPriceUpdatedAt']);
+  const age = Date.now() - ethPriceUpdatedAt;
+  if (ethPrice && age < STALE_MS) return ethPrice;
   try {
-    const response = await fetch(PRICE_URL);
+    const response = await fetch(PRICE_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    const ethPrice = data && data.ethereum && data.ethereum.usd;
-    if (typeof ethPrice === 'number' && ethPrice > 0) {
-      await chrome.storage.local.set({ ethPrice, ethPriceUpdatedAt: Date.now() });
-      return ethPrice;
+    const fresh = data && data.ethereum && data.ethereum.usd;
+    if (typeof fresh === 'number' && fresh > 0) {
+      await chrome.storage.local.set({ ethPrice: fresh, ethPriceUpdatedAt: Date.now() });
+      return fresh;
     }
   } catch (error) {
     console.warn('Could not update ETH price:', error);
   }
-  const { ethPrice } = await chrome.storage.local.get('ethPrice');
-  return ethPrice || null;
+  return ethPrice && age < MAX_AGE_MS ? ethPrice : null;
 }
 
-function setup() {
-  chrome.alarms.create('updateEthPrice', { periodInMinutes: 5 });
-  updateEthPrice();
-}
-
-chrome.runtime.onInstalled.addListener(setup);
-chrome.runtime.onStartup.addListener(setup);
-
-chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === 'updateEthPrice') updateEthPrice();
+// Nothing runs until you agree on the first-run page. People updating from a version
+// without that page see it once too.
+chrome.runtime.onInstalled.addListener(async () => {
+  const { consented, spendLog, sentLog } = await chrome.storage.local.get(['consented', 'spendLog', 'sentLog']);
+  // Versions before 2.6 also saved the site name with each spend. It was never used, so drop it.
+  const strip = (log) => log.map(({ t, usd }) => ({ t, usd }));
+  if (spendLog) await chrome.storage.local.set({ spendLog: strip(spendLog) });
+  if (sentLog) await chrome.storage.local.set({ sentLog: strip(sentLog) });
+  if (consented !== true) chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request && request.action === 'getEthPrice') {
-    (async () => {
-      const { ethPrice, ethPriceUpdatedAt } = await chrome.storage.local.get(['ethPrice', 'ethPriceUpdatedAt']);
-      if (ethPrice && Date.now() - (ethPriceUpdatedAt || 0) < STALE_MS) {
-        sendResponse({ ethPrice });
-      } else {
-        sendResponse({ ethPrice: await updateEthPrice() });
-      }
-    })();
+    getEthPrice().then((ethPrice) => sendResponse({ ethPrice }), () => sendResponse({ ethPrice: null }));
     return true; // async response
   }
   return false;

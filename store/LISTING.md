@@ -1,0 +1,40 @@
+# Chrome Web Store listing
+
+Text to paste into the developer dashboard.
+
+## Store listing
+
+**Description**
+
+Right before you spend, see what else that money buys.
+
+When you press the final pay button on a checkout, or send ETH from a wallet, a popup shows the amount as something you can picture: "You're giving up 5 nights in a London hotel." You can keep your money, or press and hold to go ahead.
+
+- Works on Amazon, Shopify, Stripe and PayPal checkouts, Apple Pay and Google Pay, and many other pages with a pay button and a US dollar total
+- Works with ETH sent from browser wallets, on Ethereum and layer-2 networks that use ETH
+- More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off or set your own prices
+- Set the smallest amount you want to be asked about
+- Shows what you've gone ahead with in the last 30 days
+- Your amounts and settings stay in your browser. No account, no ads
+
+US dollars only. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough estimates. Not affiliated with any store, wallet, payment service or charity named here. ETH price powered by CoinGecko.
+
+**Category:** Tools
+**Language:** English
+**Images:** `screenshot-1.png` to `screenshot-3.png`, `promo-440x280.png`. The icon is in the zip.
+
+## Privacy tab
+
+**Single purpose:** Shows what else an amount of money buys at the moment you are about to spend it.
+
+**storage:** Saves your settings, the last ETH price, recently shown comparisons, and the amount and time of spends you go ahead with, for the 30-day total. All of it stays in the browser.
+
+**Host permission, api.coingecko.com:** Gets the current ETH price in US dollars when you are about to send ETH.
+
+**Content scripts on all sites:** A purchase can happen on any website, so the extension has to look for a final pay button and order total wherever you shop. Two scripts run in the page's own context because browser payment sheets and crypto wallets can only be paused there. Nothing runs until the user agrees on the first-run page.
+
+**Remote code:** No.
+
+**Data usage:** Tick "Financial and payment information" (amounts and times, stored locally) and "Website content" (pages are scanned for a pay button and total). Tick all three certification boxes.
+
+**Privacy policy URL:** https://github.com/maxkarlan/opportunity-cost-calculator/blob/main/PRIVACY.md

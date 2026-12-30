@@ -2,7 +2,15 @@
 // Site adapters come first (known buttons and totals); the generic detector covers everything else.
 // Everything here fails open: if we can't find a button or a dollar total, the purchase goes through untouched.
 
-const OC_MONEY = /(?:US\s*)?\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?!\d)/;
+// Other countries' dollars must not read as US dollars: "CA$240", "CAD $240", "$240.00 CAD".
+const OC_FOREIGN_CODES = '(?:CAD|AUD|NZD|HKD|SGD|TWD|MXN|BRL|ARS|CLP|COP|JMD|TTD|BBD|BZD|FJD)';
+const OC_MONEY = new RegExp(
+  `(?<!\\b(?:CA|C|CDN|AU|A|NZ|HK|SG|S|NT|MX|R|AR|CLP|COP|J|TT|BZ|FJ))(?<!\\b${OC_FOREIGN_CODES}\\s?)(?:US\\s*)?` +
+  `\\$\\s?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)(?![.,]?\\d)(?!\\s*${OC_FOREIGN_CODES}\\b)`
+);
+const OC_FOREIGN_NEAR = new RegExp(`\\b${OC_FOREIGN_CODES}\\b`);
+// Shops on these domains write their own dollars as a plain "$"
+const OC_FOREIGN_HOST = /\.(ca|com\.au|co\.nz|com\.hk|sg|com\.sg|com\.tw|com\.mx|com\.br|com\.ar|cl|com\.co)$/;
 
 function ocParseUsd(text) {
   const m = OC_MONEY.exec(text || '');
@@ -105,12 +113,17 @@ function ocLabelRank(text) {
 
 // Finds the order total in USD, or null.
 function ocFindTotal(button) {
+  if (OC_FOREIGN_HOST.test(location.hostname)) return null;
   const adapter = ocAdapter();
   if (adapter) {
     for (const sel of adapter.totals) {
       for (const el of document.querySelectorAll(sel)) {
         const n = ocVisible(el) ? ocParseUsd(ocText(el)) : null;
-        if (n) return n;
+        if (!n) continue;
+        // Shopify puts the currency code in its own element beside the amount
+        const row = ocText(el.parentElement);
+        if (row.length <= 160 && OC_FOREIGN_NEAR.test(row)) return null;
+        return n;
       }
     }
   }
