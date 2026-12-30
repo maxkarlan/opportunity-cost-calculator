@@ -18,6 +18,9 @@ transactions and ordinary online purchases.
    amount is the whole plan ("4 payments of $25" is $100). If you just held to pay for the same purchase
    at the shop, it doesn't ask or count it again.
 
+Donations never bring up the popup and aren't counted (`donation.js`): it goes by the pay button's words, the
+page's address, and its title or main heading. A shop order with a donation added still counts as a purchase.
+
 A checkout inside a small embedded frame asks the top page to show the popup (`background.js` relays).
 It fails open: no button, no total, or any error lets the spend through.
 

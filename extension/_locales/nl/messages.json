@@ -13,6 +13,8 @@
   "t_under": { "message": "Testmodus: $1 is lager dan je minimum van $2, dus geen venster. Betaling geblokkeerd." },
   "t_done": { "message": "Testmodus: de betaling zou zijn doorgegaan. Er is niets gekocht." },
   "t_currency": { "message": "Testmodus: betaling in $1 gevonden. Die valuta wordt niet ondersteund, dus geen venster. Betaling geblokkeerd." },
+  "t_donation": { "message": "Testmodus: dit lijkt een donatie, dus geen venster. Betaling geblokkeerd." },
+  "b_donation": { "message": "Dit lijkt een donatie. Er zou geen venster verschijnen." },
   "t_nototal": { "message": "Testmodus: betaalknop herkend, maar geen totaal gevonden, dus geen venster. Klik geblokkeerd." },
   "b_title": { "message": "Opportunity Cost testmodus" },
   "b_none": { "message": "Nog geen betaalknop herkend op deze pagina. Een aankoop hier zou NIET worden opgemerkt (Apple Pay en dergelijke wel)." },

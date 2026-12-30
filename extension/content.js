@@ -292,10 +292,11 @@ function showSomewhere(usd, customCtx, purchase) {
 // If you just held to pay about this much, don't ask or count it again. Plans can add interest.
 const SAME_PURCHASE_MS = 15 * 60 * 1000;
 async function alreadyHeld(usd, adapter) {
-  if (!adapter || !adapter.hosted) return false;
   const { lastHeld } = await chrome.storage.local.get('lastHeld');
-  if (!lastHeld || Date.now() - lastHeld.t > SAME_PURCHASE_MS) return false;
+  if (!adapter || !lastHeld || Date.now() - lastHeld.t > SAME_PURCHASE_MS) return false;
   const ratio = usd / lastHeld.usd;
+  if (lastHeld.donation) return ratio > 0.97 && ratio < 1.1; // some charities add the card fee
+  if (!adapter.hosted) return false;
   return adapter.later ? ratio > 0.9 && ratio < 1.4 : ratio > 0.97 && ratio < 1.03;
 }
 
@@ -304,6 +305,10 @@ async function alreadyHeld(usd, adapter) {
 // they record the spend themselves.
 async function gate(usd, customCtx, purchase) {
   await settingsReady;
+  if (isOn() && ocDonationPage()) {
+    if (testMode) toast(ocMsg('t_donation'));
+    return testMode ? 'cancel' : 'continue';
+  }
   if (testMode && usd < minAmount) {
     toast(ocMsg('t_under', formatUsd(usd), formatUsd0(minAmount)));
     return 'cancel';
@@ -373,6 +378,20 @@ window.addEventListener('click', (event) => {
   let button, total;
   try {
     button = ocFindPurchaseButton(event.target);
+    const giving = button || ocClickable(event.target);
+    if (giving && ocIsDonation(giving)) {
+      // Donations go straight through. The amount is noted so that a PayPal or Stripe page that
+      // finishes this donation doesn't ask either.
+      if (button && testMode) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        toast(ocMsg('t_donation'));
+      } else if (!testMode) {
+        const given = button || ocDonationWords(giving) ? ocFindTotal(giving) : null;
+        if (given) chrome.storage.local.set({ lastHeld: { t: Date.now(), usd: given.usd, donation: true } });
+      }
+      return;
+    }
     if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
     total = ocFindTotal(button);
   } catch (e) {
@@ -464,7 +483,8 @@ function scanForTestBadge() {
   } else {
     const label = ocText(button).slice(0, 40) || '?';
     lines = `${ocMsg('b_button', label)}\n`;
-    if (!total) lines += ocMsg('b_nototal');
+    if (ocIsDonation(button)) lines += ocMsg('b_donation');
+    else if (!total) lines += ocMsg('b_nototal');
     else if (total.usd < minAmount) lines += ocMsg('b_under', ocFormatMoney(total.amount, total.currency), formatUsd0(minAmount));
     else lines += ocMsg('b_ok', ocFormatMoney(total.amount, total.currency));
     lines += `\n${ocMsg('b_safe')}`;

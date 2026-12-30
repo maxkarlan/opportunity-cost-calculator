@@ -13,6 +13,8 @@
   "t_under": { "message": "Modalità di prova: $1 è sotto il tuo minimo di $2, quindi nessun avviso. Pagamento bloccato." },
   "t_done": { "message": "Modalità di prova: il pagamento sarebbe andato avanti. Non è stato comprato nulla." },
   "t_currency": { "message": "Modalità di prova: rilevato un pagamento in $1. Questa valuta non è supportata, quindi nessun avviso. Pagamento bloccato." },
+  "t_donation": { "message": "Modalità di prova: sembra una donazione, quindi nessun avviso. Pagamento bloccato." },
+  "b_donation": { "message": "Sembra una donazione. Nessun avviso." },
   "t_nototal": { "message": "Modalità di prova: pulsante di pagamento riconosciuto, ma totale non trovato, quindi nessun avviso. Clic bloccato." },
   "b_title": { "message": "Modalità di prova di Opportunity Cost" },
   "b_none": { "message": "Nessun pulsante di pagamento riconosciuto finora in questa pagina. Un acquisto qui NON verrebbe rilevato (Apple Pay e simili sì)." },

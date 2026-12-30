@@ -13,6 +13,8 @@
   "t_under": { "message": "Modo de teste: $1 está abaixo do seu mínimo de $2, então não há aviso. Pagamento bloqueado." },
   "t_done": { "message": "Modo de teste: o pagamento teria sido feito. Nada foi comprado." },
   "t_currency": { "message": "Modo de teste: pagamento em $1 detectado. Essa moeda não é aceita, então não há aviso. Pagamento bloqueado." },
+  "t_donation": { "message": "Modo de teste: parece uma doação, então não há aviso. Pagamento bloqueado." },
+  "b_donation": { "message": "Parece uma doação. Não haveria aviso." },
   "t_nototal": { "message": "Modo de teste: botão de pagamento reconhecido, mas sem total, então não haveria aviso. Clique bloqueado." },
   "b_title": { "message": "Modo de teste do Opportunity Cost" },
   "b_none": { "message": "Nenhum botão de pagamento reconhecido nesta página ainda. Uma compra aqui NÃO seria detectada (Apple Pay e similares sim)." },

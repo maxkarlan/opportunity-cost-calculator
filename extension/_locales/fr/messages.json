@@ -13,6 +13,8 @@
   "t_under": { "message": "Mode test : $1 est en dessous de votre minimum de $2, donc pas de fenêtre. Paiement bloqué." },
   "t_done": { "message": "Mode test : le paiement serait passé. Rien n'a été acheté." },
   "t_currency": { "message": "Mode test : paiement en $1 détecté. Cette devise n'est pas prise en charge, donc pas de fenêtre. Paiement bloqué." },
+  "t_donation": { "message": "Mode test : cela ressemble à un don, donc pas de fenêtre. Paiement bloqué." },
+  "b_donation": { "message": "Cela ressemble à un don. Aucune fenêtre ne s'afficherait." },
   "t_nototal": { "message": "Mode test : bouton de paiement reconnu, mais total introuvable, donc pas de fenêtre. Clic bloqué." },
   "b_title": { "message": "Mode test d'Opportunity Cost" },
   "b_none": { "message": "Aucun bouton de paiement reconnu sur cette page pour l'instant. Un achat ici ne serait PAS détecté (Apple Pay et similaires le sont)." },

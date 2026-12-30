@@ -42,6 +42,7 @@
         "money.js",
         "words.js",
         "detect.js",
+        "donation.js",
         "content.js",
         "eth.js"
       ],

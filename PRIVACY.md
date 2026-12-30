@@ -14,6 +14,7 @@ Opportunity Cost Calculator is a Chrome extension that pauses you before you pay
 ## What it saves, only in your browser
 
 - The amount and time of each spend you go ahead with, to show your 30-day total and to avoid asking twice about the same purchase. Entries older than 30 days are never counted, and are deleted the next time you go ahead with a spend.
+- The amount and time of your latest donation, so a payment page that finishes it doesn't ask. Donations don't trigger the popup and aren't in the 30-day total.
 - Your settings, and the comparisons you saw most recently.
 
 Removing the extension deletes all of this.

@@ -13,6 +13,8 @@
   "t_under": { "message": "Test mode: $1 is under your $2 minimum, so no popup. Payment blocked." },
   "t_done": { "message": "Test mode: that would have gone through. Nothing was bought." },
   "t_currency": { "message": "Test mode: a $1 payment was detected. That currency isn't supported, so no popup. Payment blocked." },
+  "t_donation": { "message": "Test mode: this looks like a donation, so no popup. Payment blocked." },
+  "b_donation": { "message": "This looks like a donation. No popup would show." },
   "t_nototal": { "message": "Test mode: pay button recognized, but no total found, so no popup would show. Click blocked." },
   "b_title": { "message": "Opportunity Cost test mode" },
   "b_none": { "message": "No pay button recognized on this page yet. A purchase here would NOT be caught (payment sheets like Apple Pay still are)." },

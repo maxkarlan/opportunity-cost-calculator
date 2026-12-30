@@ -13,6 +13,8 @@
   "t_under": { "message": "Testmodus: $1 liegt unter deinem Mindestbetrag von $2, daher kein Fenster. Zahlung blockiert." },
   "t_done": { "message": "Testmodus: Die Zahlung wäre durchgegangen. Es wurde nichts gekauft." },
   "t_currency": { "message": "Testmodus: Zahlung in $1 erkannt. Diese Währung wird nicht unterstützt, daher kein Fenster. Zahlung blockiert." },
+  "t_donation": { "message": "Testmodus: Das sieht nach einer Spende aus, daher kein Fenster. Zahlung blockiert." },
+  "b_donation": { "message": "Das sieht nach einer Spende aus. Es würde kein Fenster erscheinen." },
   "t_nototal": { "message": "Testmodus: Bezahlknopf erkannt, aber keine Summe gefunden, daher kein Fenster. Klick blockiert." },
   "b_title": { "message": "Opportunity Cost Testmodus" },
   "b_none": { "message": "Auf dieser Seite wurde noch kein Bezahlknopf erkannt. Ein Kauf hier würde NICHT erfasst (Apple Pay und Ähnliches schon)." },
