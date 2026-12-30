@@ -20,29 +20,29 @@ const EGG_DEFAULT_ITEMS = [
   // the size of that number is the point, so the small-count rule doesn't apply here.
   { id: 'deworm1',   cat: 'give', whole: true, emoji: '💊', one: 'kid dewormed for a year',                           many: 'kids dewormed for a year',                             price: 1 },
   { id: 'vitamina',  cat: 'give', whole: true, emoji: '🧡', one: 'kid given vitamin A for a year',                    many: 'kids given vitamin A for a year',                      price: 2 },
-  { id: 'bednet',    cat: 'give', whole: true, emoji: '🛏️', one: 'malaria bed net',                                   many: 'malaria bed nets',                                     price: 5 },
+  { id: 'bednet',    cat: 'give', whole: true, emoji: '🛏️', one: 'malaria bed net',                                   many: 'malaria bed nets',                                     price: 6 },
   { id: 'smc1',      cat: 'give', whole: true, emoji: '🦟', one: 'kid given malaria pills for a rainy season',        many: 'kids given malaria pills for a rainy season',      price: 7 },
   { id: 'cataract',  cat: 'give', whole: true, emoji: '👁️', one: 'sight-restoring cataract surgery',                  many: 'sight-restoring cataract surgeries',                   price: 100 },
-  { id: 'cleft',     cat: 'give', whole: true, emoji: '🙂', one: 'cleft-repair surgery for a kid',                    many: 'cleft-repair surgeries for kids',                      price: 250 },
-  { id: 'cash',      cat: 'give', whole: true, emoji: '🤝', one: 'year of cash support for a family in extreme poverty', many: 'years of cash support for a family in extreme poverty', price: 1000 },
+  { id: 'cleft',     cat: 'give', whole: true, emoji: '🙂', one: 'cleft-repair surgery for a kid',                    many: 'cleft-repair surgeries for kids',                      price: 400 },
+  { id: 'cash',      cat: 'give', whole: true, emoji: '🤝', one: 'one-time cash grant for a family in extreme poverty', many: 'one-time cash grants for families in extreme poverty', price: 1000 },
   { id: 'life',      cat: 'give', whole: true, emoji: '❤️', one: "kid's life saved, by charity evaluators' estimates", many: "kids' lives saved, by charity evaluators' estimates", price: 5000 },
   { id: 'well',      cat: 'give', whole: true, emoji: '💧', one: 'clean-water well for a village',                    many: 'clean-water wells for villages',                       price: 10000 },
 
   // Food and drink
-  { id: 'egg',       cat: 'food', emoji: '🥚', one: 'egg',                          many: 'eggs',                          price: 0.3 },
+  { id: 'egg',       cat: 'food', emoji: '🥚', one: 'egg',                          many: 'eggs',                          price: 0.2 },
   { id: 'coffee',    cat: 'food', emoji: '☕', one: 'latte',                        many: 'lattes',                        price: 6 },
   { id: 'beer',      cat: 'food', emoji: '🍺', one: 'pint at a bar',                many: 'pints at a bar',                price: 8 },
   { id: 'burrito',   cat: 'food', emoji: '🌯', one: 'burrito',                      many: 'burritos',                      price: 13 },
   { id: 'pizza',     cat: 'food', emoji: '🍕', one: 'large pizza',                  many: 'large pizzas',                  price: 22 },
   { id: 'sushi',     cat: 'food', emoji: '🍣', one: 'sushi dinner',                 many: 'sushi dinners',                 price: 45 },
   { id: 'dinner',    cat: 'food', emoji: '🍝', one: 'nice dinner for two',          many: 'nice dinners for two',          price: 120 },
-  { id: 'groceries', cat: 'food', emoji: '🛒', one: 'week of groceries',            many: 'weeks of groceries',            price: 150 },
-  { id: 'tasting',   cat: 'food', emoji: '🍷', one: 'tasting-menu dinner for two',  many: 'tasting-menu dinners for two',  price: 450 },
+  { id: 'groceries', cat: 'food', emoji: '🛒', one: 'week of groceries',            many: 'weeks of groceries',            price: 160 },
+  { id: 'tasting',   cat: 'food', emoji: '🍷', one: 'tasting menu for two with wine', many: 'tasting menus for two with wine', price: 800 },
 
   // Fun
   { id: 'movie',     cat: 'fun', emoji: '🎬', one: 'movie ticket',                  many: 'movie tickets',                 price: 16 },
   { id: 'book',      cat: 'fun', emoji: '📚', one: 'new paperback',                 many: 'new paperbacks',                price: 18 },
-  { id: 'streaming', cat: 'fun', emoji: '📺', one: 'month of streaming',            many: 'months of streaming',           price: 18 },
+  { id: 'streaming', cat: 'fun', emoji: '📺', one: 'month of streaming',            many: 'months of streaming',           price: 20 },
   { id: 'game',      cat: 'fun', emoji: '🎮', one: 'new video game',                many: 'new video games',               price: 70 },
   { id: 'massage',   cat: 'fun', emoji: '💆', one: 'hour-long massage',             many: 'hour-long massages',            price: 110 },
   { id: 'concert',   cat: 'fun', emoji: '🎤', one: 'concert ticket',                many: 'concert tickets',               price: 180 },
@@ -53,17 +53,17 @@ const EGG_DEFAULT_ITEMS = [
   { id: 'jeans',     cat: 'stuff', emoji: '👖', one: 'pair of jeans',               many: 'pairs of jeans',                price: 60 },
   { id: 'sneakers',  cat: 'stuff', emoji: '👟', one: 'pair of running shoes',       many: 'pairs of running shoes',        price: 130 },
   { id: 'earbuds',   cat: 'stuff', emoji: '🎧', one: 'pair of wireless earbuds',    many: 'pairs of wireless earbuds',     price: 180 },
-  { id: 'console',   cat: 'stuff', emoji: '🕹️', one: 'game console',                many: 'game consoles',                 price: 500 },
-  { id: 'phone',     cat: 'stuff', emoji: '📱', one: 'new flagship phone',          many: 'new flagship phones',           price: 1000 },
+  { id: 'console',   cat: 'stuff', emoji: '🕹️', one: 'game console',                many: 'game consoles',                 price: 650 },
+  { id: 'phone',     cat: 'stuff', emoji: '📱', one: 'new flagship phone',          many: 'new flagship phones',           price: 1200 },
   { id: 'laptop',    cat: 'stuff', emoji: '💻', one: 'new laptop',                  many: 'new laptops',                   price: 1200 },
   { id: 'ebike',     cat: 'stuff', emoji: '🚲', one: 'e-bike',                      many: 'e-bikes',                       price: 1800 },
-  { id: 'car',       cat: 'stuff', emoji: '🚗', one: 'used car',                    many: 'used cars',                     price: 25000 },
-  { id: 'tesla',     cat: 'stuff', emoji: '⚡', one: 'new Tesla Model 3',           many: 'new Tesla Model 3s',            price: 42000 },
+  { id: 'car',       cat: 'stuff', emoji: '🚗', one: 'used car',                    many: 'used cars',                     price: 27000 },
+  { id: 'tesla',     cat: 'stuff', emoji: '⚡', one: 'new Tesla Model 3',           many: 'new Tesla Model 3s',            price: 38400 },
 
   // Travel
   { id: 'gas',       cat: 'travel', emoji: '⛽', one: 'tank of gas',                 many: 'tanks of gas',                  price: 50 },
   { id: 'london',    cat: 'travel', emoji: '🛏️', one: 'night in a London hotel',     many: 'nights in a London hotel',      price: 300 },
-  { id: 'domestic',  cat: 'travel', emoji: '🛫', one: 'round-trip domestic flight',  many: 'round-trip domestic flights',   price: 350 },
+  { id: 'domestic',  cat: 'travel', emoji: '🛫', one: 'round-trip domestic flight',  many: 'round-trip domestic flights',   price: 550 },
   { id: 'weekend',   cat: 'travel', emoji: '🏖️', one: 'weekend getaway',             many: 'weekend getaways',              price: 800 },
   { id: 'flight',    cat: 'travel', emoji: '✈️', one: 'round-trip flight to Europe', many: 'round-trip flights to Europe',  price: 900 },
   { id: 'tokyo',     cat: 'travel', emoji: '🗼', one: 'week-long trip to Tokyo',     many: 'week-long trips to Tokyo',      price: 4000 },
@@ -71,16 +71,16 @@ const EGG_DEFAULT_ITEMS = [
 
   // Living
   { id: 'gym',       cat: 'living', emoji: '🏋️', one: 'month at the gym',            many: 'months at the gym',             price: 50 },
-  { id: 'utilities', cat: 'living', emoji: '💡', one: 'month of utilities',          many: 'months of utilities',           price: 200 },
+  { id: 'utilities', cat: 'living', emoji: '💡', one: 'month of utilities',          many: 'months of utilities',           price: 360 },
   { id: 'carpay',    cat: 'living', emoji: '🚙', one: 'monthly car payment',         many: 'monthly car payments',          price: 550 },
-  { id: 'daycare',   cat: 'living', emoji: '🧸', one: 'month of daycare',            many: 'months of daycare',             price: 1300 },
+  { id: 'daycare',   cat: 'living', emoji: '🧸', one: 'month of daycare',            many: 'months of daycare',             price: 1400 },
   { id: 'rent',      cat: 'living', emoji: '🏠', one: 'month of rent',               many: 'months of rent',                price: 1800 },
   { id: 'college',   cat: 'living', emoji: '🎓', one: 'semester of community college', many: 'semesters of community college', price: 2000 },
-  { id: 'tuition',   cat: 'living', emoji: '🎓', one: 'year of in-state tuition',    many: 'years of in-state tuition',     price: 11500 },
+  { id: 'tuition',   cat: 'living', emoji: '🎓', one: 'year of in-state tuition',    many: 'years of in-state tuition',     price: 12300 },
   { id: 'rentyear',  cat: 'living', emoji: '🏢', one: 'year of rent',                many: 'years of rent',                 price: 21600 },
-  { id: 'salary',    cat: 'living', emoji: '💼', one: 'year of a median US salary',  many: 'years of a median US salary',   price: 62000 },
-  { id: 'downpay',   cat: 'living', emoji: '🔑', one: 'house down payment',          many: 'house down payments',           price: 85000 },
-  { id: 'house',     cat: 'living', emoji: '🏡', one: 'median US house',             many: 'median US houses',              price: 420000 }
+  { id: 'salary',    cat: 'living', emoji: '💼', one: 'year of a median US salary',  many: 'years of a median US salary',   price: 64000 },
+  { id: 'downpay',   cat: 'living', emoji: '🔑', one: 'house down payment',          many: 'house down payments',           price: 64000 },
+  { id: 'house',     cat: 'living', emoji: '🏡', one: 'median US house',             many: 'median US houses',              price: 409000 }
 ];
 
 // The sweet spot: counts between about 2 and 10 are easiest to feel.
