@@ -23,10 +23,10 @@ const EGG_CATEGORIES = [
 const EGG_CHARITIES = {
   amf:      { the: true, name: 'Against Malaria Foundation', url: 'https://www.every.org/againstmalaria?amount=AMOUNT&frequency=ONCE#donate' },
   mc:       { name: 'Malaria Consortium', url: 'https://www.every.org/malaria-consortium?amount=AMOUNT&frequency=ONCE#donate' },
-  hki:      { name: 'Helen Keller Intl', url: 'https://www.every.org/hki?amount=AMOUNT&frequency=ONCE#donate' },
+  hki:      { name: 'Helen Keller Intl', url: 'https://giving.helenkellerintl.org/-/XNLWLYAM?amount=AMOUNT&currency=USD&recurring=once' },
   givewell: { the: true, name: 'GiveWell Top Charities Fund', url: 'https://www.every.org/givewell-top-charities-fund?amount=AMOUNT&frequency=ONCE#donate' },
   evidence: { name: 'Evidence Action', url: 'https://www.evidenceaction.org/donate?form=donateevidenceaction&amount=AMOUNT&currency=USD&recurring=once' },
-  ipa:      { name: 'Innovations for Poverty Action', url: 'https://donate.poverty-action.org/campaign/736215/donate?amount=AMOUNT&recurring=0' }
+  ipa:      { name: 'Innovations for Poverty Action', url: 'https://www.every.org/poverty-action?amount=AMOUNT&frequency=ONCE#donate' }
 };
 
 // whole: true means the count is never shown as a half (you can't half-fund a surgery)
