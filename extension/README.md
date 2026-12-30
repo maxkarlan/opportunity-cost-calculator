@@ -34,8 +34,11 @@ to go ahead while the other choice counts down and fades, keeping your money as 
 More than 50 comparisons across food, fun, things, travel, living and giving (`items.js`). Each popup
 shows one, drawn at random from everything that lands on a small count, skipping recent headlines.
 Giving comparisons (bed nets, malaria pills, deworming, wells and more) show their real count
-("1,500 kids dewormed for a year"), appear about half the time (every time in full philanthropy mode), and carry a link to give the same
-amount through GiveDirectly, which also calls off the purchase. Giving prices are rough ballparks.
+("1,500 kids dewormed for a year"), appear about half the time (every time in full philanthropy mode), and
+carry a link to give the same amount to a charity, which also calls off the purchase. Giving prices are rough
+ballparks. Each item links to a GiveWell top charity where one does that work (Against Malaria Foundation, Malaria
+Consortium, Helen Keller Intl), to Evidence Action for deworming and water, to Innovations for Poverty Action for
+the cow, and to GiveWell's Top Charities Fund for the rest (`EGG_CHARITIES` in `items.js`).
 
 ## Languages
 

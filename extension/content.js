@@ -70,7 +70,7 @@ function showPopup(usd, { items, recent }, ctx) {
     // On a giving popup, offer to give the same amount instead (whole dollars)
     const donateAmount = Math.max(1, Math.round(usd));
     const donateText = formatUsd0(donateAmount).replace(/^\$/, ctx.currency && ctx.currency !== 'USD' ? 'US$$' : '$$');
-    const donateUrl = `https://donate.givedirectly.org/?frequency=once&amountChosen=${donateAmount}`;
+    const charity = isGiving && eggCharity(best.item, donateAmount);
 
     const host = document.createElement('div');
     host.id = 'opp-cost-host';
@@ -155,7 +155,7 @@ function showPopup(usd, { items, recent }, ctx) {
           </div>
           <div class="choice other" style="--size: ${otherSize}px">
             <div id="other"><p class="label">${escapeHtml(ocMsg('same'))}</p><p class="big count">${escapeHtml(otherText)}</p></div>
-            ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(ocMsg('give', donateText))}</a></p>` : ''}
+            ${isGiving ? `<p class="give"><a href="${escapeHtml(charity.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ocMsg('give', donateText, charity.name))}</a></p>` : ''}
             <button class="keep">${escapeHtml(ctx.keepLabel)}</button>
           </div>
         </div>
@@ -220,7 +220,7 @@ function showPopup(usd, { items, recent }, ctx) {
       // Opens the donation page in a new tab and calls off this purchase
       donate.addEventListener('click', (e) => {
         e.preventDefault();
-        window.open(donateUrl, '_blank', 'noopener,noreferrer');
+        window.open(charity.url, '_blank', 'noopener,noreferrer');
         finish('cancel');
       });
     }

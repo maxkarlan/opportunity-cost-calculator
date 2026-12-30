@@ -20,7 +20,7 @@ Removing the extension deletes all of this.
 
 ## What leaves your browser
 
-Only one thing, and only when you click it. If you click a link to give instead, a GiveDirectly donation page opens with the amount in the link. The extension is not affiliated with GiveDirectly.
+Only one thing, and only when you click it. If you click a link to give instead, the donation page of the charity named in it opens, with the amount in the link. Those pages are on every.org, evidenceaction.org and poverty-action.org. The extension is not affiliated with them or the charities.
 
 Nothing is sent to the developer. Nothing is sold, used for ads, or used to judge creditworthiness.
 
