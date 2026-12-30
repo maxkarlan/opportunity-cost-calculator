@@ -33,59 +33,75 @@ async function save(id, patch) {
   flash(ocMsg('p_saved'));
 }
 
+// One card per kind of comparison. They start closed, apart from your own; a redraw keeps the ones you opened.
+const openCards = new Set(['mine']);
+
 function render(overrides, custom) {
   list.textContent = '';
-  if (!custom.length) list.append(categoryHeader('mine'), addForm());
-  const ordered = EGG_CATEGORIES.flatMap((cat) => eggAllItems(custom).filter((i) => i.cat === cat.id).sort((a, b) => a.price - b.price));
-  let lastCat = null;
-  for (const item of ordered) {
-    if (item.cat !== lastCat) {
-      if (lastCat === 'mine') list.appendChild(addForm());
-      lastCat = item.cat;
-      list.appendChild(categoryHeader(item.cat));
-    }
-    const o = overrides[item.id] || {};
-    const enabled = o.enabled !== false;
-    const row = document.createElement('label');
-    row.className = 'item' + (enabled ? '' : ' off') + (item.cat === 'give' ? ' giving' : ' everyday');
-
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = enabled;
-    cb.addEventListener('change', () => {
-      row.classList.toggle('off', !cb.checked);
-      save(item.id, { enabled: cb.checked });
-    });
-
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = eggName(item);
-
-    const price = document.createElement('span');
-    price.className = 'price';
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.inputMode = 'decimal';
-    input.value = fmt(o.price > 0 ? o.price : item.price);
-    input.setAttribute('aria-label', ocMsg('p_priceof', eggName(item)));
-    input.addEventListener('change', () => {
-      const v = readNumber(input.value);
-      if (v > 0) { input.value = fmt(v); save(item.id, { price: v }); }
-      else { input.value = fmt(item.price); flash(ocMsg('p_badprice')); }
-    });
-    price.append('$', input);
-
-    row.append(cb, name, price);
-    if (item.cat === 'mine') row.append(removeButton(item));
-    list.appendChild(row);
+  const all = eggAllItems(custom);
+  for (const { id: cat } of EGG_CATEGORIES) {
+    const items = all.filter((i) => i.cat === cat).sort((a, b) => a.price - b.price);
+    const { card, count } = categoryCard(cat);
+    const showCount = () => {
+      const boxes = [...card.querySelectorAll('.item input[type=checkbox]')];
+      count.textContent = boxes.length ? `${boxes.filter((box) => box.checked).length}/${boxes.length}` : '';
+    };
+    card.append(...items.map((item) => itemRow(item, overrides[item.id] || {}, showCount)));
+    if (cat === 'mine') card.append(addForm());
+    showCount();
+    list.append(card);
   }
 }
 
-function categoryHeader(cat) {
-  const header = document.createElement('div');
-  header.className = 'cat' + (cat === 'give' ? ' giving' : ' everyday');
-  header.textContent = ocMsg(`c_${cat}`);
-  return header;
+function itemRow(item, o, onToggle) {
+  const enabled = o.enabled !== false;
+  const row = document.createElement('label');
+  row.className = 'item' + (enabled ? '' : ' off');
+
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = enabled;
+  cb.addEventListener('change', () => {
+    row.classList.toggle('off', !cb.checked);
+    onToggle();
+    save(item.id, { enabled: cb.checked });
+  });
+
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = eggName(item);
+
+  const price = document.createElement('span');
+  price.className = 'price';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'decimal';
+  input.value = fmt(o.price > 0 ? o.price : item.price);
+  input.setAttribute('aria-label', ocMsg('p_priceof', eggName(item)));
+  input.addEventListener('change', () => {
+    const v = readNumber(input.value);
+    if (v > 0) { input.value = fmt(v); save(item.id, { price: v }); }
+    else { input.value = fmt(item.price); flash(ocMsg('p_badprice')); }
+  });
+  price.append('$', input);
+
+  row.append(cb, name, price);
+  if (item.cat === 'mine') row.append(removeButton(item));
+  return row;
+}
+
+function categoryCard(cat) {
+  const card = document.createElement('details');
+  card.className = 'card ' + (cat === 'give' ? 'giving' : 'everyday');
+  card.dataset.cat = cat;
+  card.open = openCards.has(cat);
+  card.addEventListener('toggle', () => openCards[card.open ? 'add' : 'delete'](cat));
+  const summary = document.createElement('summary');
+  const count = document.createElement('span');
+  count.className = 'count';
+  summary.append(ocMsg(`c_${cat}`), count);
+  card.append(summary);
+  return { card, count };
 }
 
 function removeButton(item) {
@@ -108,7 +124,7 @@ function removeButton(item) {
 // "Add your own", which opens a small form: a name, how it reads for several (optional), and a price
 function addForm() {
   const box = document.createElement('div');
-  box.className = 'everyday';
+  box.className = 'own';
   const open = document.createElement('button');
   open.type = 'button';
   open.id = 'add';

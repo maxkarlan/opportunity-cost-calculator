@@ -5,31 +5,47 @@
   <meta name="viewport" content="width=device-width">
   <title data-i18n="w_title">Set up Opportunity Cost Calculator</title>
   <style>
-    :root { --bg: #fff; --fg: #111; --muted: #6b6b6b; --line: rgba(0,0,0,.1); --quiet: #f2f2f2; color-scheme: light dark; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #1a1a1a; --fg: #f2f2f2; --muted: #a0a0a0; --line: rgba(255,255,255,.12); --quiet: #2a2a2a; } }
+    :root { --bg: #f4f4f3; --card: #fff; --fg: #111; --muted: #6b6b6b; --line: rgba(0,0,0,.08); --quiet: #f4f4f3; --go: #10b981; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #161616; --card: #222; --fg: #f2f2f2; --muted: #a0a0a0; --line: rgba(255,255,255,.1); --quiet: #2c2c2c; } }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 72px 24px; background: var(--bg); color: var(--fg);
-      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-    main { max-width: 560px; margin: 0 auto; }
-    img { display: block; margin: 0 0 20px -6px; }
-    h1 { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance; }
-    h2 { font-size: 16px; font-weight: 600; margin: 28px 0 6px; }
-    p, ul { margin: 0 0 12px; } ul { padding-left: 20px; } li { margin: 0 0 6px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
-    button { font: inherit; font-weight: 500; border: 0; border-radius: 8px; height: 42px; padding: 0 18px; cursor: pointer;
-      background: var(--quiet); color: var(--fg); }
-    #agree { background: var(--fg); color: var(--bg); }
+    body { margin: 0; padding: 56px 20px; background: var(--bg); color: var(--fg);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { max-width: 600px; margin: 0 auto; }
+    .icon { display: block; margin: 0 0 20px -8px; }
+    h1 { font-size: 34px; line-height: 1.12; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 12px; text-wrap: balance; }
+    .intro { font-size: 17px; margin: 0 0 12px; text-wrap: pretty; }
+    h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+    p, ul { margin: 0 0 12px; } ul { padding: 0; list-style: none; }
+    li { padding: 10px 0; border-top: 1px solid var(--line); color: var(--muted); } li b { color: var(--fg); font-weight: 600; }
+    /* What the popup looks like, in small */
+    .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 28px 0; }
+    .demo div { min-height: 112px; padding: 16px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+    .demo div + div { background: #000; color: #fff; }
+    .demo p { margin: 0 0 4px; color: var(--muted); font-size: 13px; } .demo div + div p { color: #34d399; }
+    .demo strong { display: block; font-size: 23px; line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+    .card { padding: 20px 20px 8px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); margin: 0 0 10px; }
+    .card p { color: var(--muted); }
+    .card ul { margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+    button { font: inherit; font-size: 16px; font-weight: 500; border: 0; border-radius: 13px; min-height: 48px; padding: 0 22px; cursor: pointer;
+      background: var(--card); color: var(--fg); box-shadow: 0 0 0 1px var(--line); transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+    #agree { background: #34d399; color: #06281c; font-weight: 600; box-shadow: none; }
+    button:active { transform: scale(0.97); }
     button:focus-visible, a:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
     a { color: inherit; text-underline-offset: 3px; } .muted { color: var(--muted); }
+    @media (max-width: 460px) { .demo { grid-template-columns: 1fr; } .demo div { min-height: 0; } }
   </style>
 </head>
 <body>
   <main>
-    <img src="icons/icon128.png" width="64" height="64" alt="">
+    <img class="icon" src="icons/icon128.png" width="80" height="80" alt="">
     <h1 data-i18n="w_h1">See what else that money buys, right before you spend it</h1>
-    <p data-i18n="w_intro">When you press the final pay button on a checkout, a popup shows the amount as something you can picture. You can keep your money, or hold a button to go ahead.</p>
+    <p class="intro" data-i18n="w_intro">When you press the final pay button on a checkout, a popup shows the amount as something you can picture. You can keep your money, or hold a button to go ahead.</p>
     <!-- eth-only --><p>It does the same when you send ETH from a wallet.</p><!-- /eth-only -->
 
+    <div class="demo" aria-hidden="true"></div>
+
+    <section class="card">
     <h2 data-i18n="w_reads">What it reads and saves</h2>
     <ul>
       <li><b data-i18n="w_pages_t">Pages you visit.</b> <span data-i18n="w_pages">It looks for a pay button and an order total, so it has to run on every site. It does not save which sites you visit or read your card details.</span></li>
@@ -37,10 +53,14 @@
 <!-- /eth-only -->      <li><b data-i18n="w_amounts_t">Your latest amount.</b> <span data-i18n="w_amounts">It saves the amount and time of your latest purchase or donation in this browser, to avoid asking twice. There is no spending history.</span></li>
       <li><b data-i18n="w_settings_t">Your settings.</b> <span data-i18n="w_settings">Also saved only in this browser.</span></li>
     </ul>
+    </section>
 
+    <section class="card">
     <h2 data-i18n="w_leaves">What leaves your browser</h2>
     <p data-i18n="w_give">If you click a link to give to a charity, the amount is in that link. Nothing is sent to the developer or sold.</p>
     <!-- eth-only --><p>When you're about to send ETH, it asks CoinGecko for the current ETH price. That request doesn't include your amount, wallet or the site, though CoinGecko sees your IP address as any website does.</p><!-- /eth-only -->
+
+    </section>
 
     <div class="actions">
       <button id="agree" data-i18n="w_agree">Agree and turn on</button>
@@ -50,6 +70,7 @@
     <p class="muted"><a href="https://github.com/maxkarlan/opportunity-cost-calculator/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-i18n="w_privacy">Privacy policy</a></p>
   </main>
   <script src="i18n.js"></script>
+  <script src="items.js"></script>
   <script src="welcome.js"></script>
 </body>
 </html>

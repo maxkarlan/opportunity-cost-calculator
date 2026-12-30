@@ -8,4 +8,5 @@ const OC_LANG = ocMsg('lang') || 'en';
 function ocTranslatePage() {
   document.documentElement.lang = OC_LANG;
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = ocMsg(el.dataset.i18n) || el.textContent;
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', ocMsg(el.dataset.i18nLabel) || el.getAttribute('aria-label'));
 }

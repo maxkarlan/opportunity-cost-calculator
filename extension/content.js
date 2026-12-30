@@ -80,12 +80,12 @@ function showPopup(usd, { items, recent }, ctx) {
         :host { all: initial; }
         dialog {
           --bg: #fff; --fg: #111; --muted: #6b6b6b; --line: rgba(0,0,0,.1);
-          --quiet: #f2f2f2; --primary: #111; --primary-fg: #fff; --warn: #c2410c;
+          --quiet: #f4f4f3; --raised: #fff; --other: #111; --other-fg: #fff; --go: #34d399; --warn: #c2410c;
           --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --hold: ${HOLD_MS}ms;
           box-sizing: border-box; width: 660px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow: auto;
-          margin: auto; padding: 26px; border: 0; border-radius: 22px;
+          margin: auto; padding: 24px; border: 0; border-radius: 28px;
           background: var(--bg); color: var(--fg);
-          box-shadow: 0 0 0 1px var(--line), 0 24px 48px -12px rgba(0,0,0,.25);
+          box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgba(0,0,0,.08), 0 32px 64px -16px rgba(0,0,0,.35);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
           -webkit-font-smoothing: antialiased; text-align: left;
           pointer-events: auto !important; outline: none; user-select: none;
@@ -97,36 +97,42 @@ function showPopup(usd, { items, recent }, ctx) {
         @starting-style { dialog[open]::backdrop { opacity: 0; } }
         @media (prefers-color-scheme: dark) {
           dialog { --bg: #1a1a1a; --fg: #f2f2f2; --muted: #a0a0a0; --line: rgba(255,255,255,.14);
-            --quiet: #2a2a2a; --primary: #f2f2f2; --primary-fg: #111; --warn: #fb923c; }
+            --quiet: #262626; --raised: #363636; --other: #000; --warn: #c2410c; }
           dialog::backdrop { background: rgba(0,0,0,.65); }
         }
         * { pointer-events: auto !important; }
-        h1 { margin: 0 0 18px; font-size: 25px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+        header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 4px 20px; }
+        .seesaw { flex: none; width: 44px; height: 32px; overflow: visible; }
+        .seesaw .beam { transform-origin: 22px 19px; transition: transform 200ms var(--ease-out); }
+        .seesaw .block { fill: #10b981; }
+        h1 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
         :lang(ja) { word-break: auto-phrase; }
         .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .choice { box-sizing: border-box; min-height: 256px; padding: 20px; border-radius: 16px; display: flex; flex-direction: column; }
-        .order { box-shadow: inset 0 0 0 1px var(--line); }
-        .other { background: var(--primary); color: var(--primary-fg); opacity: 1; transition: opacity 200ms var(--ease-out); }
+        .choice { box-sizing: border-box; min-height: 248px; padding: 20px; border-radius: 18px; display: flex; flex-direction: column; }
+        .order { background: var(--quiet); }
+        .other { background: var(--other); color: var(--other-fg); opacity: 1; transition: opacity 200ms var(--ease-out); }
         .label { margin: 0 0 8px; color: var(--muted); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-        .other .label { color: inherit; opacity: .72; }
+        .other .label { color: var(--go); }
         .big { margin: 0 0 20px; font-size: 34px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em;
           overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
         .other .big { font-size: var(--size); }
         .choice button { width: 100%; margin-top: auto; flex: none; }
         /* Holding "pay" makes the other choice fade away while its count drops */
         .holding .other { opacity: .15; transition: opacity var(--hold) linear; }
+        /* ...and the seesaw, level until now, tips towards the order */
+        .holding .seesaw .beam { transform: rotate(-16deg); transition: transform var(--hold) linear; }
         .give { margin: 0 0 18px; }
         .give a { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
         .give a::after { content: ' \\2192'; }
         .give a:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
         .credit { margin: 16px 0 0; color: var(--muted); }
-        button { font: inherit; font-size: 16px; font-weight: 500; border: 0; border-radius: 12px; height: 48px; padding: 0 16px;
+        button { font: inherit; font-size: 16px; font-weight: 500; border: 0; border-radius: 13px; height: 48px; padding: 0 16px;
           cursor: pointer; transition: transform 140ms var(--ease-out), opacity 140ms ease; }
         button:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
-        .keep { background: var(--primary-fg); color: var(--primary); }
+        .keep { background: var(--go); color: #06281c; font-weight: 600; }
         .keep:active { transform: scale(0.97); }
         /* The send path is deliberately the quiet, slow one */
-        .send { position: relative; overflow: hidden; background: var(--quiet); color: var(--muted); touch-action: none; }
+        .send { position: relative; overflow: hidden; background: var(--raised); color: var(--muted); box-shadow: 0 0 0 1px var(--line); touch-action: none; }
         .send .fill { position: absolute; inset: 0; display: grid; place-items: center; background: var(--warn); color: #fff;
           clip-path: inset(0 100% 0 0); transition: clip-path 200ms var(--ease-out); }
         .holding .send { transform: scale(0.97); }
@@ -138,7 +144,7 @@ function showPopup(usd, { items, recent }, ctx) {
         @media (prefers-reduced-motion: reduce) {
           dialog { transition: opacity 150ms ease; }
           @starting-style { dialog[open] { transform: none; } }
-          .holding .send { transform: none; }
+          .holding .send, .holding .seesaw .beam { transform: none; }
         }
         @media (max-width: 559px) {
           dialog { padding: 20px; }
@@ -147,7 +153,13 @@ function showPopup(usd, { items, recent }, ctx) {
         }
       </style>
       <dialog lang="${OC_LANG}" aria-labelledby="t" aria-describedby="order other">
-        <h1 id="t">${escapeHtml(ocMsg('q'))}</h1>
+        <header>
+          <h1 id="t">${escapeHtml(ocMsg('q'))}</h1>
+          <svg class="seesaw" viewBox="0 0 44 32" fill="currentColor" aria-hidden="true">
+            <path d="M22 23l5.500 7h-11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <g class="beam"><rect x="2" y="17" width="40" height="4" rx="2"/><circle cx="8.500" cy="9.500" r="5.500"/><rect class="block" x="30" y="4" width="11" height="11" rx="2.700"/></g>
+          </svg>
+        </header>
         <div class="choices">
           <div class="choice order">
             <div id="order"><p class="label">${escapeHtml(ctx.spendLabel)}</p><p class="big">${escapeHtml(ctx.amount)}</p></div>
