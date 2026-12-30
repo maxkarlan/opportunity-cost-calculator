@@ -15,17 +15,17 @@ const EGG_CATEGORIES = [
   { id: 'living' }
 ];
 
-// Where the "give instead" link on a giving popup goes (an item's `to`). GiveWell's top charities are reached
-// through GiveWell's own every.org pages, which take an amount. Evidence Action runs deworming and safe water, both
-// funded by GiveWell and started at Innovations for Poverty Action (IPA). IPA tested the programs that give poor
-// families livestock, and gifts to it pay for that research. No GiveWell top charity does surgery, so those two use its fund.
+// Where the "give instead" link on a giving popup goes (an item's `to`). Gifts go to the charity's general,
+// unrestricted funds, with the amount filled in. GiveWell is the exception: its unrestricted fund mostly pays its own
+// running costs, so its link is the Top Charities Fund, which goes to all its top charities. That covers the surgeries
+// too, as no GiveWell top charity does those. Evidence Action runs deworming and safe water, both funded by GiveWell
+// and started at Innovations for Poverty Action (IPA). IPA tested the programs that give poor families livestock.
 const EGG_CHARITIES = {
-  amf:      { the: true, name: 'Against Malaria Foundation', url: 'https://www.every.org/givewell-amf?amount=AMOUNT&frequency=ONCE#donate' },
-  mc:       { name: 'Malaria Consortium', url: 'https://www.every.org/givewell-malaria-consortium?amount=AMOUNT&frequency=ONCE#donate' },
-  hki:      { name: 'Helen Keller Intl', url: 'https://www.every.org/givewell-hki?amount=AMOUNT&frequency=ONCE#donate' },
+  amf:      { the: true, name: 'Against Malaria Foundation', url: 'https://www.every.org/againstmalaria?amount=AMOUNT&frequency=ONCE#donate' },
+  mc:       { name: 'Malaria Consortium', url: 'https://www.every.org/malaria-consortium?amount=AMOUNT&frequency=ONCE#donate' },
+  hki:      { name: 'Helen Keller Intl', url: 'https://www.every.org/hki?amount=AMOUNT&frequency=ONCE#donate' },
   givewell: { the: true, name: 'GiveWell Top Charities Fund', url: 'https://www.every.org/givewell-top-charities-fund?amount=AMOUNT&frequency=ONCE#donate' },
-  deworm:   { name: 'Deworm the World', url: 'https://www.evidenceaction.org/donate?form=dtwdonate&amount=AMOUNT&currency=USD&recurring=once' },
-  water:    { name: 'Evidence Action', url: 'https://www.evidenceaction.org/donate?form=safewaterdonate&amount=AMOUNT&currency=USD&recurring=once' },
+  evidence: { name: 'Evidence Action', url: 'https://www.evidenceaction.org/donate?form=donateevidenceaction&amount=AMOUNT&currency=USD&recurring=once' },
   ipa:      { name: 'Innovations for Poverty Action', url: 'https://donate.poverty-action.org/campaign/736215/donate?amount=AMOUNT&recurring=0' }
 };
 
@@ -33,7 +33,7 @@ const EGG_CHARITIES = {
 const EGG_DEFAULT_ITEMS = [
   // Giving. Shown in its plain unit with the real count ("1,500 kids dewormed for a year"):
   // the size of that number is the point, so the small-count rule doesn't apply here.
-  { id: 'deworm1',   cat: 'give', to: 'deworm', whole: true, emoji: '💊', one: 'kid dewormed for a year',                           many: 'kids dewormed for a year',                             price: 1 },
+  { id: 'deworm1',   cat: 'give', to: 'evidence', whole: true, emoji: '💊', one: 'kid dewormed for a year',                           many: 'kids dewormed for a year',                             price: 1 },
   { id: 'vitamina',  cat: 'give', to: 'hki', whole: true, emoji: '🧡', one: 'kid given vitamin A for a year',                    many: 'kids given vitamin A for a year',                      price: 2 },
   { id: 'bednet',    cat: 'give', to: 'amf', whole: true, emoji: '🛏️', one: 'malaria bed net',                                   many: 'malaria bed nets',                                     price: 6 },
   { id: 'smc1',      cat: 'give', to: 'mc', whole: true, emoji: '🦟', one: 'kid given 4 months of malaria-prevention pills',    many: 'kids given 4 months of malaria-prevention pills',      price: 7 },
@@ -41,7 +41,7 @@ const EGG_DEFAULT_ITEMS = [
   { id: 'cleft',     cat: 'give', to: 'givewell', whole: true, emoji: '🙂', one: 'cleft-repair surgery for a kid',                    many: 'cleft-repair surgeries for kids',                      price: 400 },
   { id: 'cow',       cat: 'give', to: 'ipa', whole: true, emoji: '🐄', one: 'dairy cow for a family in poverty',                 many: 'dairy cows for families in poverty',                   price: 500 },
   { id: 'life',      cat: 'give', to: 'givewell', whole: true, emoji: '❤️', one: "kid's life saved, by charity evaluators' estimates", many: "kids' lives saved, by charity evaluators' estimates", price: 5000 },
-  { id: 'well',      cat: 'give', to: 'water', whole: true, emoji: '💧', one: 'clean-water well for a village',                    many: 'clean-water wells for villages',                       price: 10000 },
+  { id: 'well',      cat: 'give', to: 'evidence', whole: true, emoji: '💧', one: 'clean-water well for a village',                    many: 'clean-water wells for villages',                       price: 10000 },
 
   // Food and drink
   { id: 'egg',       cat: 'food', emoji: '🥚', one: 'egg',                          many: 'eggs',                          price: 0.2 },
