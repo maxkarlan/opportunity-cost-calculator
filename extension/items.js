@@ -22,7 +22,7 @@ const EGG_DEFAULT_ITEMS = [
   { id: 'deworm1',   cat: 'give', whole: true, emoji: '💊', one: 'kid dewormed for a year',                           many: 'kids dewormed for a year',                             price: 1 },
   { id: 'vitamina',  cat: 'give', whole: true, emoji: '🧡', one: 'kid given vitamin A for a year',                    many: 'kids given vitamin A for a year',                      price: 2 },
   { id: 'bednet',    cat: 'give', whole: true, emoji: '🛏️', one: 'malaria bed net',                                   many: 'malaria bed nets',                                     price: 6 },
-  { id: 'smc1',      cat: 'give', whole: true, emoji: '🦟', one: 'kid given malaria-prevention pills',                many: 'kids given malaria-prevention pills',                  price: 7 },
+  { id: 'smc1',      cat: 'give', whole: true, emoji: '🦟', one: 'kid given 4 months of malaria-prevention pills',    many: 'kids given 4 months of malaria-prevention pills',      price: 7 },
   { id: 'cataract',  cat: 'give', whole: true, emoji: '👁️', one: 'sight-restoring cataract surgery',                  many: 'sight-restoring cataract surgeries',                   price: 100 },
   { id: 'cleft',     cat: 'give', whole: true, emoji: '🙂', one: 'cleft-repair surgery for a kid',                    many: 'cleft-repair surgeries for kids',                      price: 400 },
   { id: 'cow',       cat: 'give', whole: true, emoji: '🐄', one: 'dairy cow for a family in poverty',                 many: 'dairy cows for families in poverty',                   price: 500 },
@@ -90,7 +90,7 @@ const EGG_MIN_COUNT = 1.5;
 const EGG_MAX_COUNT = 12;
 const EGG_GIVE_WEIGHT = 1;            // giving items are equally likely among themselves
 const EGG_MINE_WEIGHT = 3;            // something you added yourself comes up more often than a built-in item
-const EGG_GIVE_HEADLINE_RATE = 0.25; // how often the headline is a giving comparison
+const EGG_GIVE_HEADLINE_RATE = 0.5;  // how often the headline is a giving comparison
 
 // The built-in items plus the user's own
 function eggAllItems(custom) {
@@ -153,7 +153,7 @@ function eggPickComparison(usd, items, recent, rnd) {
   let pool = affordable.filter((c) => c.item.cat === 'give' || (c.count >= EGG_MIN_COUNT && c.count <= EGG_MAX_COUNT));
   if (pool.length < 3) pool = affordable.slice(0, Math.max(3, pool.length));
 
-  // Headline: giving about one time in four, an everyday comparison otherwise
+  // Headline: giving about one time in two, an everyday comparison otherwise
   const giving = pool.filter((c) => c.item.cat === 'give');
   const everyday = pool.filter((c) => c.item.cat !== 'give');
   const side = giving.length && (!everyday.length || rnd() < EGG_GIVE_HEADLINE_RATE) ? giving : everyday;
