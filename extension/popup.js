@@ -1,6 +1,18 @@
 // Toolbar popup: edit which comparison items are used and their prices.
+ocTranslatePage();
 const list = document.getElementById('items');
 const statusEl = document.getElementById('status');
+
+const fmt = (v) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+// Reads "1,200.50" or "1.200,50", whichever way the browser's language writes numbers
+function readNumber(text) {
+  const decimal = (1.5).toLocaleString().replace(/\d/g, '') || '.';
+  let s = text.replace(/[^\d.,]/g, '');
+  const other = decimal === ',' ? '.' : ',';
+  // A lone "0.5" typed where the decimal mark is a comma still means a half
+  if (!s.includes(decimal) && /^\d*[.,]\d{1,2}$/.test(s)) s = s.replace(other, decimal);
+  return parseFloat(s.split(other).join('').replace(decimal, '.'));
+}
 
 async function load() {
   const { itemOverrides = {} } = await chrome.storage.local.get('itemOverrides');
@@ -18,7 +30,7 @@ async function save(id, patch) {
   const { itemOverrides = {} } = await chrome.storage.local.get('itemOverrides');
   itemOverrides[id] = { ...(itemOverrides[id] || {}), ...patch };
   await chrome.storage.local.set({ itemOverrides });
-  flash('Saved');
+  flash(ocMsg('p_saved'));
 }
 
 function render(overrides) {
@@ -30,7 +42,7 @@ function render(overrides) {
       lastCat = item.cat;
       const header = document.createElement('div');
       header.className = 'cat';
-      header.textContent = EGG_CATEGORIES.find((c) => c.id === item.cat).label;
+      header.textContent = ocMsg(`c_${item.cat}`);
       list.appendChild(header);
     }
     const o = overrides[item.id] || {};
@@ -48,20 +60,19 @@ function render(overrides) {
 
     const name = document.createElement('span');
     name.className = 'name';
-    name.textContent = item.one.charAt(0).toUpperCase() + item.one.slice(1);
+    name.textContent = eggName(item);
 
     const price = document.createElement('span');
     price.className = 'price';
     const input = document.createElement('input');
     input.type = 'text';
     input.inputMode = 'decimal';
-    const fmt = (v) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
     input.value = fmt(o.price > 0 ? o.price : item.price);
-    input.setAttribute('aria-label', `Price of ${item.one} in USD`);
+    input.setAttribute('aria-label', ocMsg('p_priceof', eggName(item)));
     input.addEventListener('change', () => {
-      const v = parseFloat(input.value.replace(/[^0-9.]/g, ''));
+      const v = readNumber(input.value);
       if (v > 0) { input.value = fmt(v); save(item.id, { price: v }); }
-      else { input.value = fmt(item.price); flash('Price must be above 0'); }
+      else { input.value = fmt(item.price); flash(ocMsg('p_badprice')); }
     });
     price.append('$', input);
 
@@ -73,7 +84,7 @@ function render(overrides) {
 document.getElementById('reset').addEventListener('click', async () => {
   await chrome.storage.local.remove('itemOverrides');
   await load();
-  flash('Reset');
+  flash(ocMsg('p_saved'));
 });
 
 load();
@@ -82,18 +93,18 @@ load();
 const minInput = document.getElementById('min');
 chrome.storage.local.get(['minAmount', 'spendLog', 'sentLog'], ({ minAmount, spendLog = [], sentLog = [] }) => {
   spendLog = [...spendLog, ...sentLog];
-  minInput.value = typeof minAmount === 'number' ? minAmount : 20;
+  minInput.value = fmt(typeof minAmount === 'number' ? minAmount : 20);
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const recent = spendLog.filter((e) => e.t > cutoff);
   const total = recent.reduce((sum, e) => sum + e.usd, 0);
   document.getElementById('spent').textContent = recent.length
-    ? `Last 30 days: ${total.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })} across ${recent.length} time${recent.length === 1 ? '' : 's'} you went ahead.`
-    : 'Nothing held through yet.';
+    ? ocMsg('p_spent', total.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }), recent.length)
+    : ocMsg('p_none');
 });
 minInput.addEventListener('change', async () => {
-  const v = parseFloat(minInput.value.replace(/[^0-9.]/g, ''));
-  if (v >= 0) { minInput.value = v; await chrome.storage.local.set({ minAmount: v }); flash('Saved'); }
-  else { minInput.value = 20; flash('Enter a dollar amount'); }
+  const v = readNumber(minInput.value);
+  if (v >= 0) { minInput.value = fmt(v); await chrome.storage.local.set({ minAmount: v }); flash(ocMsg('p_saved')); }
+  else { minInput.value = 20; flash(ocMsg('p_badamount')); }
 });
 
 // Test mode
@@ -101,7 +112,7 @@ const testBox = document.getElementById('test');
 chrome.storage.local.get(['testMode'], ({ testMode }) => { testBox.checked = testMode === true; });
 testBox.addEventListener('change', async () => {
   await chrome.storage.local.set({ testMode: testBox.checked });
-  flash(testBox.checked ? 'Test mode on' : 'Test mode off');
+  flash(ocMsg('p_saved'));
 });
 
 // On/off switch. Off until the first-run page has been agreed to.
@@ -113,7 +124,7 @@ chrome.storage.local.get(['enabled', 'consented'], ({ enabled, consented }) => {
 });
 onBox.addEventListener('change', async () => {
   await chrome.storage.local.set({ enabled: onBox.checked });
-  flash(onBox.checked ? 'On' : 'Off');
+  flash(ocMsg('p_saved'));
 });
 document.getElementById('open-setup').addEventListener('click', () => {
   chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });

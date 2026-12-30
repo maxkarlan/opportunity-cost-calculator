@@ -64,17 +64,18 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     const pick = eggPickComparison(usd, items, recent);
     if (!pick) { resolve('continue'); return; }
     const { best } = pick; // one comparison only: no "or …" line under the headline
-    const head = eggParts(best);
     // Remember the last few headlines so the same amount doesn't keep reading the same way
     chrome.storage.local.set({ recentItems: [best.item.id, ...(recent || []).filter((id) => id !== best.item.id)].slice(0, 8) });
     const isGiving = best.item.cat === 'give';
-    const otherText = `${head.n} ${head.noun}`.replace(/^l/, 'L'); // "Less than 1 …"
-    const otherSize = otherText.length > 52 ? 22 : otherText.length > 32 ? 27 : 34;
+    const otherText = eggText(best);
+    const width = [...otherText].reduce((sum, c) => sum + (c > '\u2e80' ? 2 : 1), 0); // Japanese characters are twice as wide
+    const otherSize = width > 52 ? 22 : width > 32 ? 27 : 34;
     // On a giving popup, offer to give the same amount instead (whole dollars)
     const donateAmount = Math.max(1, Math.round(usd));
+    const donateText = formatUsd0(donateAmount).replace(/^\$/, ctx.currency && ctx.currency !== 'USD' ? 'US$$' : '$$');
     const donateUrl = `https://donate.givedirectly.org/?frequency=once&amountChosen=${donateAmount}`;
     const spentText = ocFormatMoney(ocFromUsd(spent30, ctx.currency || 'USD'), ctx.currency || 'USD', true);
-    const sentLine = spent30 >= 1 ? `You've already spent about <b>${escapeHtml(spentText)}</b> in the last 30 days.` : '';
+    const sentLine = spent30 >= 1 ? escapeHtml(ocMsg('spent', '\n')).replace('\n', `<b>${escapeHtml(spentText)}</b>`) : '';
 
     const host = document.createElement('div');
     host.id = 'opp-cost-host';
@@ -106,6 +107,7 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
         }
         * { pointer-events: auto !important; }
         h1 { margin: 0 0 18px; font-size: 25px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+        :lang(ja) { word-break: auto-phrase; }
         .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         .choice { box-sizing: border-box; min-height: 256px; padding: 20px; border-radius: 16px; display: flex; flex-direction: column; }
         .order { box-shadow: inset 0 0 0 1px var(--line); }
@@ -151,17 +153,17 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
           .choice { min-height: 0; }
         }
       </style>
-      <dialog aria-labelledby="t" aria-describedby="order other">
-        <h1 id="t">Which would you rather have?</h1>
+      <dialog lang="${OC_LANG}" aria-labelledby="t" aria-describedby="order other">
+        <h1 id="t">${escapeHtml(ocMsg('q'))}</h1>
         <div class="choices">
           <div class="choice order">
             <div id="order"><p class="label">${escapeHtml(ctx.spendLabel)}</p><p class="big">${escapeHtml(ctx.amount)}</p></div>
-            <button class="send" aria-label="${ctx.sendLabel}"><span>${ctx.sendLabel}</span><span class="fill" aria-hidden="true">${ctx.sendLabel}</span></button>
+            <button class="send" aria-label="${escapeHtml(ctx.sendLabel)}"><span>${escapeHtml(ctx.sendLabel)}</span><span class="fill" aria-hidden="true">${escapeHtml(ctx.sendLabel)}</span></button>
           </div>
           <div class="choice other" style="--size: ${otherSize}px">
-            <div id="other"><p class="label">The same money</p><p class="big count">${escapeHtml(otherText)}</p></div>
-            ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">Give ${ctx.currency && ctx.currency !== 'USD' ? 'US' : ''}${formatUsd0(donateAmount)} through GiveDirectly instead</a></p>` : ''}
-            <button class="keep">${ctx.keepLabel}</button>
+            <div id="other"><p class="label">${escapeHtml(ocMsg('same'))}</p><p class="big count">${escapeHtml(otherText)}</p></div>
+            ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(ocMsg('give', donateText))}</a></p>` : ''}
+            <button class="keep">${escapeHtml(ctx.keepLabel)}</button>
           </div>
         </div>
         ${sentLine ? `<p class="sent">${sentLine}</p>` : ''}
@@ -179,8 +181,7 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     // While "Hold to pay" is held, the count drops toward 1; letting go puts it back
     const countDown = (startedAt) => {
       const left = 1 - Math.min(1, (performance.now() - startedAt) / HOLD_MS);
-      const { n, noun } = eggParts({ item: best.item, count: Math.max(1, Math.ceil(best.count * left)) });
-      countEl.textContent = left > 0.98 ? otherText : `${n} ${noun}`;
+      countEl.textContent = left > 0.98 ? otherText : eggText({ item: best.item, count: Math.max(1, Math.ceil(best.count * left)) });
       frame = requestAnimationFrame(() => countDown(startedAt));
     };
     const endHold = () => {
@@ -253,8 +254,8 @@ function usdText(usd) {
 // purchase: { amount, currency, usd, site, later }. later is the pay-later company's name, on its own pages.
 function purchaseCtx({ amount, currency, site, later }) {
   return {
-    spendLabel: later ? `Paying later with ${later}` : `This order on ${site || HERE}`,
-    amount: ocFormatMoney(amount, currency), currency, sendLabel: 'Hold to pay', keepLabel: 'Keep my money'
+    spendLabel: later ? ocMsg('later', later) : ocMsg('order', site || HERE),
+    amount: ocFormatMoney(amount, currency), currency, sendLabel: ocMsg('hold'), keepLabel: ocMsg('keep')
   };
 }
 
@@ -304,7 +305,7 @@ async function alreadyHeld(usd, adapter) {
 async function gate(usd, customCtx, purchase) {
   await settingsReady;
   if (testMode && usd < minAmount) {
-    toast(`Test mode: ${formatUsd(usd)} is under your ${formatUsd0(minAmount)} minimum, so no popup. Payment blocked.`);
+    toast(ocMsg('t_under', formatUsd(usd), formatUsd0(minAmount)));
     return 'cancel';
   }
   if (customCtx ? !(isOn() && usd >= minAmount) : !shouldAsk(usd)) return 'continue';
@@ -315,7 +316,7 @@ async function gate(usd, customCtx, purchase) {
       const decision = await showSomewhere(usd, customCtx, purchase);
       if (decision !== 'continue') return decision;
       if (testMode) {
-        toast('Test mode: that would have gone through. Nothing was bought.');
+        toast(ocMsg('t_done'));
         return 'cancel';
       }
       if (!customCtx) {
@@ -360,7 +361,7 @@ window.addEventListener('message', async (event) => {
   await settingsReady;
   if (usd) decision = await gate(usd, null, { amount, currency, usd });
   else if (testMode) {
-    toast(`Test mode: a ${currency} payment sheet was detected. That currency isn't supported, so no popup. Payment blocked.`);
+    toast(ocMsg('t_currency', currency));
     decision = 'cancel';
   }
   window.postMessage({ type: 'OPP_COST_DECISION', id, decision }, '*');
@@ -382,8 +383,8 @@ window.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
     toast(total
-      ? `Test mode: total ${ocFormatMoney(total.amount, total.currency)} is under your ${formatUsd0(minAmount)} minimum, so no popup. Click blocked.`
-      : 'Test mode: pay button recognized, but no total found, so no popup would show. Click blocked.');
+      ? ocMsg('t_under', ocFormatMoney(total.amount, total.currency), formatUsd0(minAmount))
+      : ocMsg('t_nototal'));
     return;
   }
   if (!total || !shouldAsk(total.usd)) return;
@@ -452,22 +453,21 @@ function scanForTestBadge() {
           background: #fff; color: #111; padding: 8px 12px; border-radius: 10px; font: 12px/1.45 system-ui, sans-serif;
           box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 8px 24px rgba(0,0,0,.18); pointer-events: none; white-space: pre-line; }
         b { color: #c2410c; }
-      </style><div><b>Opportunity Cost test mode</b>\n<span></span></div>`;
+      </style><div><b>${escapeHtml(ocMsg('b_title'))}</b>\n<span></span></div>`;
     badgeText = root.querySelector('span');
     (document.body || document.documentElement).appendChild(badgeHost);
   }
   badgeHost.style.display = '';
   let lines;
   if (!button) {
-    lines = 'No pay button recognized on this page yet.\nA purchase here would NOT be caught (payment sheets like Apple Pay still are).'
-      + (document.querySelector('iframe') ? '\nEmbedded frames are checked separately and outline their own button.' : '');
+    lines = ocMsg('b_none') + (document.querySelector('iframe') ? `\n${ocMsg('b_frames')}` : '');
   } else {
-    const label = ocText(button).slice(0, 40) || 'pay button';
-    lines = `Pay button: "${label}" (outlined)\n`;
-    if (!total) lines += 'Total: not found. No popup would show.\n';
-    else if (total.usd < minAmount) lines += `Total: ${ocFormatMoney(total.amount, total.currency)}, under your ${formatUsd0(minAmount)} minimum. No popup would show.\n`;
-    else lines += `Total: ${ocFormatMoney(total.amount, total.currency)}. The popup will show.\n`;
-    lines += 'Clicking it is safe: nothing will be bought.';
+    const label = ocText(button).slice(0, 40) || '?';
+    lines = `${ocMsg('b_button', label)}\n`;
+    if (!total) lines += ocMsg('b_nototal');
+    else if (total.usd < minAmount) lines += ocMsg('b_under', ocFormatMoney(total.amount, total.currency), formatUsd0(minAmount));
+    else lines += ocMsg('b_ok', ocFormatMoney(total.amount, total.currency));
+    lines += `\n${ocMsg('b_safe')}`;
   }
   badgeText.textContent = lines;
 }

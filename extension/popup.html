@@ -18,9 +18,9 @@
     h1 { font-size: 14px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
     .sub { color: var(--muted); margin: 0 0 12px; text-wrap: pretty; }
     .list { border-top: 1px solid var(--line); }
-    .item { display: flex; align-items: center; gap: 10px; height: 34px; border-bottom: 1px solid var(--line); cursor: default; }
-    .item input[type=checkbox] { margin: 0; accent-color: var(--accent); cursor: pointer; }
-    .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 120ms ease; }
+    .item { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 5px 0; border-bottom: 1px solid var(--line); cursor: default; }
+    .item input[type=checkbox] { margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+    .name { flex: 1; overflow-wrap: anywhere; transition: color 120ms ease; }
     .item.off .name { color: var(--faint); }
     .cat { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 14px 0 6px; border-bottom: 1px solid var(--line); }
     .price { display: flex; align-items: center; color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -43,22 +43,23 @@
 </head>
 <body>
   <h1>Opportunity Cost</h1>
-  <p class="sub">Before you <!-- eth-only -->send ETH or <!-- /eth-only -->pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
-  <p class="sub" id="setup" hidden>It's off until you <button id="open-setup">finish setup</button>.</p>
+  <p class="sub" data-i18n="p_sub">Before you pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
+  <p class="sub" id="setup" hidden><span data-i18n="p_off">It's off for now.</span> <button id="open-setup" data-i18n="p_setup">Finish setup</button></p>
   <div class="list">
-    <label class="item"><input type="checkbox" id="on"><span class="name">On</span></label>
-    <label class="item"><span class="name">Ask when over (US dollars)</span><span class="price">$<input id="min" type="text" inputmode="decimal" aria-label="Minimum purchase in USD"></span></label>
+    <label class="item"><input type="checkbox" id="on"><span class="name" data-i18n="p_on">On</span></label>
+    <label class="item"><span class="name" data-i18n="p_min">Ask when over (US dollars)</span><span class="price">$<input id="min" type="text" inputmode="decimal"></span></label>
   </div>
   <div class="list" style="border-top:0">
-    <label class="item"><input type="checkbox" id="test"><span class="name">Test mode: show what it sees, buy nothing</span></label>
+    <label class="item"><input type="checkbox" id="test"><span class="name" data-i18n="p_test">Test mode: show what it sees, buy nothing</span></label>
   </div>
   <p class="sub" id="spent" style="margin:10px 0 12px"></p>
   <div class="list" id="items"></div>
   <div class="footer">
-    <span id="status">Saved</span>
-    <button id="reset">Reset</button>
+    <span id="status" role="status"></span>
+    <button id="reset" data-i18n="p_reset">Reset</button>
   </div>
   <!-- eth-only --><p class="credit">ETH price <a href="https://www.coingecko.com" target="_blank" rel="noopener">powered by CoinGecko</a></p><!-- /eth-only -->
+  <script src="i18n.js"></script>
   <script src="items.js"></script>
   <script src="popup.js"></script>
 </body>

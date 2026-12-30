@@ -50,6 +50,13 @@ const OC_HOST_CURRENCY = [
 ];
 const OC_LANG_CURRENCY = { sv: 'SEK', nb: 'NOK', nn: 'NOK', no: 'NOK', da: 'DKK', is: 'ISK', ja: 'JPY', zh: 'CNY' };
 
+// "$" by the page's language and country, for shops on .com addresses. Spanish without a country is
+// anyone's guess (Mexico, Argentina, the US ...), so that amount is left alone.
+const OC_LOCALE_DOLLAR = {
+  'es-mx': 'MXN', 'en-ca': 'CAD', 'fr-ca': 'CAD', 'fr': 'CAD', 'en-au': 'AUD', 'en-nz': 'NZD', 'en-sg': 'SGD', 'en-hk': 'HKD', 'zh-hk': 'HKD',
+  'es-us': 'USD', 'es-pr': 'USD', 'es-ec': 'USD', 'es-sv': 'USD', 'es': null
+};
+
 // The currency the page says it sells in, if it says. Kept for a second, since a scan asks many times.
 let ocHint = { at: 0, currency: null };
 function ocPageCurrency() {
@@ -80,6 +87,10 @@ function ocResolveSymbol(symbol) {
   if (options.includes(page)) return page;
   const lang = OC_LANG_CURRENCY[(document.documentElement.lang || '').slice(0, 2).toLowerCase()];
   if (options.includes(lang)) return lang;
+  if (kind === '$') {
+    const locale = (document.documentElement.lang || '').toLowerCase().replace('_', '-');
+    for (const key of [locale, locale.slice(0, 2)]) if (key in OC_LOCALE_DOLLAR) return OC_LOCALE_DOLLAR[key];
+  }
   return kind === '$' ? 'USD' : kind === '¥' ? 'JPY' : null;
 }
 

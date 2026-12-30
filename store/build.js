@@ -23,7 +23,6 @@ edit('background.js', (text) => text.replace(/^.*\/\/ eth-only\n/gm, ''));
 edit('manifest.json', (text) => {
   const manifest = JSON.parse(text);
   delete manifest.host_permissions;
-  manifest.description = 'Before you pay for something online, shows what else that money buys, in units small enough to feel';
   manifest.content_scripts = manifest.content_scripts
     .map((entry) => ({ ...entry, js: entry.js.filter((file) => !LEAVE_OUT.includes(file)) }))
     .filter((entry) => entry.js.length);
@@ -32,7 +31,7 @@ edit('manifest.json', (text) => {
 
 // Stop if any crypto wording or code slipped through
 const leftovers = [];
-for (const file of fs.readdirSync(out)) {
+for (const file of fs.readdirSync(out, { recursive: true })) {
   if (!/\.(js|html|json)$/.test(file)) continue;
   fs.readFileSync(path.join(out, file), 'utf8').split('\n').forEach((line, i) => {
     if (/\beth\b|eth-|ethereum|wallet|crypto|coingecko|blockchain/i.test(line)) leftovers.push(`${file}:${i + 1}: ${line.trim()}`);

@@ -18,10 +18,10 @@ When you press the final pay button on a checkout, a popup puts the amount besid
 - Shows what you've gone ahead with in the last 30 days
 - Your amounts and settings stay in your browser. No account, no ads
 
-Works best on sites in English. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough US estimates, and other currencies are converted at approximate rates. Not affiliated with any store, payment service or charity named here.
+Available in English, Spanish, French, German, Italian, Brazilian Portuguese, Dutch and Japanese, and recognizes checkouts in those languages. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough US estimates, and other currencies are converted at approximate rates. Not affiliated with any store, payment service or charity named here.
 
 **Category:** Tools
-**Language:** English
+**Language:** English, plus the descriptions in [LISTING-translations.md](LISTING-translations.md)
 **Images:** `screenshot-1.png` to `screenshot-3.png`, `promo-440x280.png`. The icon is in the zip.
 
 ## Privacy tab

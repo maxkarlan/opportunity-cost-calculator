@@ -34,6 +34,13 @@ Giving comparisons (bed nets, malaria pills, deworming, wells and more) show the
 ("1,500 kids dewormed for a year"), appear about one time in four, and carry a link to give the same
 amount through GiveDirectly, which also calls off the purchase. Giving prices are rough ballparks.
 
+## Languages
+
+The popup, settings and first-run page follow the browser's language: English, Spanish, French, German,
+Italian, Brazilian Portuguese, Dutch and Japanese, with English for the rest. To add one, copy
+`_locales/es` and translate it; comparisons are written "one|many", with `#` where the number goes if it
+doesn't come first. The ETH parts are in English only.
+
 ## Settings (toolbar icon)
 
 - On/off switch. The extension stays off until you agree on the page that opens after install
@@ -46,7 +53,9 @@ amount through GiveDirectly, which also calls off the purchase. Giving prices ar
 
 - Knows 30 currencies, converted with European Central Bank rates built into `money.js` (December 29, 2026;
   refresh them with each release). Purchases in any other currency pass through.
-- Pay buttons are recognized by their English wording, except where a shop's button is known by its code.
+- Pay buttons and totals are recognized in English, Spanish, French, German, Italian, Portuguese, Dutch and
+  Japanese (`detect.js`, `words.js`). In other languages only shops whose button is known by its code are caught.
+- The translations and the non-English checkout wording were not checked by native speakers or on live shops.
 - Can't see purchases in phone apps or auto-renewing subscriptions.
 - The 30-day total counts ETH the wallet accepted and purchases you held to pay, not confirmed charges.
 - PayPal's live checkout, the pay-later pages and real MetaMask are not yet verified.

@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "Opportunity Cost Calculator",
   "version": "2.6",
-  "description": "Before you send ETH or pay for something online, shows what else that money buys, in units small enough to feel",
+  "default_locale": "en",
+  "description": "__MSG_appDesc__",
   "permissions": [
     "storage"
   ],
@@ -36,8 +37,10 @@
         "<all_urls>"
       ],
       "js": [
+        "i18n.js",
         "items.js",
         "money.js",
+        "words.js",
         "detect.js",
         "content.js",
         "eth.js"

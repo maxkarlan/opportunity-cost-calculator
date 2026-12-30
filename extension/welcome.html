@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <title>Set up Opportunity Cost Calculator</title>
+  <title data-i18n="w_title">Set up Opportunity Cost Calculator</title>
   <style>
     :root { --bg: #fff; --fg: #111; --muted: #6b6b6b; --line: rgba(0,0,0,.1); --quiet: #f2f2f2; color-scheme: light dark; }
     @media (prefers-color-scheme: dark) { :root { --bg: #1a1a1a; --fg: #f2f2f2; --muted: #a0a0a0; --line: rgba(255,255,255,.12); --quiet: #2a2a2a; } }
@@ -15,7 +15,7 @@
     h1 { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance; }
     h2 { font-size: 16px; font-weight: 600; margin: 28px 0 6px; }
     p, ul { margin: 0 0 12px; } ul { padding-left: 20px; } li { margin: 0 0 6px; }
-    .actions { display: flex; gap: 8px; margin: 32px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
     button { font: inherit; font-weight: 500; border: 0; border-radius: 8px; height: 42px; padding: 0 18px; cursor: pointer;
       background: var(--quiet); color: var(--fg); }
     #agree { background: var(--fg); color: var(--bg); }
@@ -26,27 +26,30 @@
 <body>
   <main>
     <img src="icons/icon128.png" width="64" height="64" alt="">
-    <h1>See what else that money buys, right before you spend it</h1>
-    <p>When you press the final pay button on a checkout<!-- eth-only -->, or send ETH from a wallet<!-- /eth-only -->, a popup shows the amount as something you can picture. You can keep your money, or hold a button to go ahead.</p>
+    <h1 data-i18n="w_h1">See what else that money buys, right before you spend it</h1>
+    <p data-i18n="w_intro">When you press the final pay button on a checkout, a popup shows the amount as something you can picture. You can keep your money, or hold a button to go ahead.</p>
+    <!-- eth-only --><p>It does the same when you send ETH from a wallet.</p><!-- /eth-only -->
 
-    <h2>What it reads and saves</h2>
+    <h2 data-i18n="w_reads">What it reads and saves</h2>
     <ul>
-      <li><b>Pages you visit.</b> It looks for a pay button and an order total, so it has to run on every site. It does not save which sites you visit or read your card details.</li>
+      <li><b data-i18n="w_pages_t">Pages you visit.</b> <span data-i18n="w_pages">It looks for a pay button and an order total, so it has to run on every site. It does not save which sites you visit or read your card details.</span></li>
 <!-- eth-only -->      <li><b>ETH transactions.</b> It reads the amount and network when a site asks your wallet to send.</li>
-<!-- /eth-only -->      <li><b>Amounts you go ahead with.</b> It saves the amount and time in this browser, to show your 30-day total.</li>
-      <li><b>Your settings.</b> Also saved only in this browser.</li>
+<!-- /eth-only -->      <li><b data-i18n="w_amounts_t">Amounts you go ahead with.</b> <span data-i18n="w_amounts">It saves the amount and time in this browser, to show your 30-day total and avoid asking twice.</span></li>
+      <li><b data-i18n="w_settings_t">Your settings.</b> <span data-i18n="w_settings">Also saved only in this browser.</span></li>
     </ul>
 
-    <h2>What leaves your browser</h2>
-    <p><!-- eth-only -->When you're about to send ETH, it asks CoinGecko for the current ETH price. That request doesn't include your amount, wallet or the site, though CoinGecko sees your IP address as any website does. <!-- /eth-only -->If you click a link to give through GiveDirectly, the amount is in that link. Nothing is sent to the developer or sold.</p>
+    <h2 data-i18n="w_leaves">What leaves your browser</h2>
+    <p data-i18n="w_give">If you click a link to give through GiveDirectly, the amount is in that link. Nothing is sent to the developer or sold.</p>
+    <!-- eth-only --><p>When you're about to send ETH, it asks CoinGecko for the current ETH price. That request doesn't include your amount, wallet or the site, though CoinGecko sees your IP address as any website does.</p><!-- /eth-only -->
 
     <div class="actions">
-      <button id="agree">Agree and turn on</button>
-      <button id="decline">Not now</button>
+      <button id="agree" data-i18n="w_agree">Agree and turn on</button>
+      <button id="decline" data-i18n="w_decline">Not now</button>
     </div>
     <p id="result" class="muted" role="status"></p>
-    <p class="muted"><a href="https://github.com/maxkarlan/opportunity-cost-calculator/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></p>
+    <p class="muted"><a href="https://github.com/maxkarlan/opportunity-cost-calculator/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-i18n="w_privacy">Privacy policy</a></p>
   </main>
+  <script src="i18n.js"></script>
   <script src="welcome.js"></script>
 </body>
 </html>

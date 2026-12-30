@@ -4,13 +4,14 @@
 // never a huge one ("6,000 eggs"); giving is the exception and shows its real count. We vary the pick so the same amount doesn't always read the same.
 // Prices are rough US ballparks. Giving prices are rough per-unit costs reported by charity
 // evaluators and water charities. Every price is editable in the toolbar popup.
+// Names are in _locales/ (c_give, c_food, ...), as are translations of the items (i_egg, i_coffee, ...)
 const EGG_CATEGORIES = [
-  { id: 'give', label: 'Giving' },
-  { id: 'food', label: 'Food and drink' },
-  { id: 'fun', label: 'Fun' },
-  { id: 'stuff', label: 'Things' },
-  { id: 'travel', label: 'Travel' },
-  { id: 'living', label: 'Living' }
+  { id: 'give' },
+  { id: 'food' },
+  { id: 'fun' },
+  { id: 'stuff' },
+  { id: 'travel' },
+  { id: 'living' }
 ];
 
 // whole: true means the count is never shown as a half (you can't half-fund a surgery)
@@ -181,14 +182,24 @@ function eggFormatCount(count) {
   return Math.round(count).toLocaleString();
 }
 
-// Splits a comparison into its number and noun, e.g. { n: '5', noun: 'nights in a London hotel' }
-function eggParts({ item, count }) {
-  const n = eggFormatCount(count);
-  if (n === '<1') return { n: 'less than 1', noun: item.one };
-  return { n, noun: n === '1' || n === '½' ? item.one : item.many };
+// "nights in a London hotel" with its number in front, or wherever the language puts it: translations
+// are "one|many", and '#' marks the number when it doesn't come first ("ロンドンのホテル #泊").
+function eggPhrase(item, n, count) {
+  const [one, many] = (ocMsg(`i_${item.id}`) || `${item.one}|${item.many}`).split('|');
+  const half = Math.round(count * 2) / 2;
+  const single = half === 1 || half === 0.5 || new Intl.PluralRules(OC_LANG).select(half) === 'one'; // French: "1½ nuit"
+  const noun = single || !many ? one : many;
+  return noun.includes('#') ? noun.replace('#', n) : `${n} ${noun}`;
 }
 
-function eggLabel(c) {
-  const { n, noun } = eggParts(c);
-  return `${n} ${noun}`;
+function eggText({ item, count }) {
+  const n = eggFormatCount(count);
+  return n === '<1' ? ocMsg('lessThan', eggPhrase(item, '1', 1)) : eggPhrase(item, n, count);
+}
+
+// For the settings list: "Night in a London hotel"
+function eggName(item) {
+  const text = ocMsg(`i_${item.id}`) || item.one;
+  const name = text.includes('#') ? text.replace('#', '1') : text.split('|')[0];
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }

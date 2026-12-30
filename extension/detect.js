@@ -1,5 +1,6 @@
 // Finds "this click completes a purchase" and "how much is it" on ordinary checkout pages.
 // Site adapters come first (known buttons and totals); the generic detector covers everything else.
+// Wording here is English; words.js has the other languages.
 // Everything here fails open: if we can't find a button or a total, the purchase goes through untouched.
 
 function ocText(el) {
@@ -23,6 +24,13 @@ function ocPayWords(text) {
   const money = ocParseMoney(text);
   if (!money || !/^( ?\))?( now)?$/i.test(text.slice(money.end))) return text;
   return text.slice(0, money.start).replace(/[\s:•·|(–—-]*(\bfor)?[\s:•·|(–—-]*$/i, '');
+}
+
+// In other languages the amount can sit in the middle: "Jetzt 49,99 € bezahlen", "¥5,000を支払う"
+function ocOtherWords(text) {
+  const money = ocParseMoney(text);
+  const words = money ? `${text.slice(0, money.start)} ${text.slice(money.end)}` : text;
+  return words.replace(/^[\s:•·|(–—-]*(を)?/, '').replace(/[\s:•·|(–—!)-]*(\s(por|de|pour|für|per|di|voor|van))?[\s:•·|(–—!)-]*$/i, '').replace(/\s+/g, ' ');
 }
 
 // Matches a pay-later company's checkout pages, not its marketing or account pages, where people pay
@@ -98,7 +106,12 @@ function ocCardForm() {
 function ocCheckoutContext() {
   return ocCardForm()
     || /^(checkout|pay|payments?|secure|buy|book|booking)\./i.test(location.hostname)
-    || /checkout|payment|billing|place-?order|\/pay\b|\/order\b|\/buy\b|\/spc\b|\/book(ing)?s?\b|reservation|\/donate\b/i.test(location.pathname + location.search);
+    || /checkout|payment|billing|place-?order|\/pay\b|\/order\b|\/buy\b|\/spc\b|\/book(ing)?s?\b|reservation|\/donate\b/i.test(location.pathname + location.search)
+    || OC_CHECKOUT_PATH.test(ocPath());
+}
+
+function ocPath() {
+  try { return decodeURIComponent(location.pathname); } catch (e) { return location.pathname; }
 }
 
 // "Confirm" on a pay-later page can also mean confirming a phone number or a texted code
@@ -119,12 +132,18 @@ function ocFindPurchaseButton(target) {
   if (!el) return null;
   const text = ocText(el);
   if (!text || text.length > 48) return null;
-  if (adapter && adapter.later) return adapter.buttonText.test(text) && !ocSignInStep() ? el : null;
+  if (adapter && adapter.later) {
+    const final = adapter.buttonText.test(text) || (OC_LATER_WORDS.test(ocOtherWords(text)) && !OC_LATER_NOT_WORDS.test(text));
+    return final && !ocSignInStep() ? el : null;
+  }
   if (adapter && adapter.buttonText.test(text)) return el;
   const words = ocPayWords(text);
   if (!words) return null;
   if (OC_PAY_TEXT.test(words) && ocCheckoutContext()) return el;
   if (OC_MAYBE_PAY_TEXT.test(words) && ocCardForm()) return el;
+  const other = ocOtherWords(text);
+  if (OC_PAY_WORDS.test(other) && ocCheckoutContext()) return el;
+  if (OC_MAYBE_PAY_WORDS.test(other) && ocCardForm()) return el;
   return null;
 }
 
@@ -141,10 +160,10 @@ function ocWithoutMoney(text) {
 }
 
 function ocLabelRank(text) {
-  if (!text || text.length > 60 || /sub-?total|savings|saved|discount|items?\)? total|tax total|total (tax|savings|items)/i.test(text)) return -1;
+  if (!text || text.length > 60 || /sub-?total|savings|saved|discount|items?\)? total|tax total|total (tax|savings|items)/i.test(text) || OC_NOT_TOTAL_WORDS.test(text)) return -1;
   const label = ocWithoutMoney(text).replace(/[:\s]+$/, '').trim();
   if (label.length > 40) return -1;
-  for (let i = 0; i < OC_TOTAL_LABELS.length; i++) if (OC_TOTAL_LABELS[i].test(label)) return i;
+  for (let i = 0; i < OC_TOTAL_LABELS.length; i++) if (OC_TOTAL_LABELS[i].test(label) || OC_TOTAL_WORDS[i].test(label)) return i;
   return -1;
 }
 
@@ -180,7 +199,7 @@ function ocFindTotal(button) {
       node = node.parentElement;
       const rowText = ocText(node);
       if (rowText.length > 160) break;
-      amount = ocMoneyIn(node, rowText.slice(Math.max(0, rowText.toLowerCase().lastIndexOf('total'))));
+      amount = ocMoneyIn(node, rowText.slice(Math.max(0, rowText.lastIndexOf(text))));
     }
     if (!amount) continue;
     // Prefer the most specific label; among equals, the last one on the page (totals sit at the bottom)
@@ -204,10 +223,12 @@ function ocLaterTotal() {
     const text = ocText(el);
     if (!text || text.length > 120 || !ocVisible(el)) continue;
     const around = el.parentElement ? ocText(el.parentElement) : '';
-    if (/limit|available|up to|spending power|credit line|\bsave|minimum/i.test(around.length <= 160 ? around : text)) continue;
-    const plan = OC_PLAN.exec(text);
+    const near = around.length <= 160 ? around : text;
+    if (/limit|available|up to|spending power|credit line|\bsave|minimum/i.test(near) || OC_NOT_PLAN_WORDS.test(near)) continue;
+    const plan = OC_PLAN.exec(text) || OC_PLAN_WORDS.exec(text);
+    const times = plan && Number(plan[1] || plan[2]);
     const each = plan && ocMoneyIn(el, text.slice(plan.index + plan[0].length));
-    if (each) consider({ ...each, amount: each.amount * Number(plan[1]), usd: each.usd * Number(plan[1]) });
+    if (each) consider({ ...each, amount: each.amount * times, usd: each.usd * times });
     if (el.childElementCount === 0) consider(ocMoneyIn(el, text));
   }
   return max;
