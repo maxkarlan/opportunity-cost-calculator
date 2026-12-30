@@ -47,7 +47,7 @@ Wenn du auf den letzten Bezahlknopf drückst, stellt ein Fenster den Betrag nebe
 - Funktioniert auf Seiten von Klarna, Affirm, Afterpay, Zip und Sezzle und zeigt die Gesamtkosten statt einer einzelnen Rate
 - Erkennt 30 Währungen
 - Über 50 Vergleiche. Schalte einzelne aus, lege eigene Preise fest oder füge eigene hinzu
-- Spendenmodus: Sieh etwa jedes zweite Mal, was dein Geld für andere bewirken könnte, oder jedes Mal
+- Spendenmodus: Sieh etwa jedes zweite Mal, was dein Geld für andere bewirken könnte, jedes Mal oder nie
 - Bestimme, ab welchem Betrag nachgefragt wird
 - Beträge und Einstellungen bleiben in deinem Browser. Kein Konto, keine Werbung
 
@@ -115,7 +115,7 @@ Sommige betaalpagina's worden niet herkend, en daar gaat alles gewoon door. De v
 - Klarna、Affirm、Afterpay、Zip、Sezzle のページでは、1回分ではなく支払い総額を表示
 - 30の通貨に対応
 - 50種類以上の比較。不要なものはオフにでき、価格の変更や自分の項目の追加もできます
-- 寄付モード: そのお金が誰かのためにできることを、2回に1回、または毎回表示
+- 寄付モード: そのお金が誰かのためにできることを、2回に1回、毎回表示、または非表示
 - 表示する最低金額を設定できます
 - 金額と設定はブラウザの中だけに保存。アカウント不要、広告なし
 
