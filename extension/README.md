@@ -1,7 +1,7 @@
 # Opportunity Cost Calculator
 
 A Chrome extension that pauses you right before you spend, and shows what else that money buys in a
-unit small enough to picture ("You're giving up 5 nights in a London hotel"). It covers ETH wallet
+unit small enough to picture ("$1,500, or 5 nights in a London hotel"). It covers ETH wallet
 transactions and ordinary online purchases.
 
 ## What it catches
@@ -19,8 +19,8 @@ It fails open: no button, no dollar total, or any error lets the spend through.
 
 ## The nudge
 
-Loss-framed headline, one tile per unit, press-and-hold (1.4s) to go ahead while the tiles disappear,
-keeping your money as the default, and one running total of what you held through in the last 30 days.
+"Which would you rather have?", with the order beside what else the money buys. Press-and-hold (1.4s)
+to go ahead while the other choice counts down and fades, keeping your money as the default, and one running total of what you held through in the last 30 days.
 
 ## Comparisons
 

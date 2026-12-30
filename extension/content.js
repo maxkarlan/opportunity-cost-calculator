@@ -59,21 +59,7 @@ function formatUsd0(n) {
   return n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 }
 
-function tilesHtml({ item, count }) {
-  const shown = count < 10 ? Math.round(count * 2) / 2 : Math.round(count);
-  if (shown < 0.5 || shown > 12) return '';
-  const full = Math.floor(shown);
-  const total = full + (shown % 1 ? 1 : 0);
-  let html = '';
-  for (let i = 0; i < total; i++) {
-    // While "Hold to pay" is held, tiles disappear one by one from the last to the first
-    const delay = Math.round(((total - 1 - i) / total) * HOLD_MS * 0.85);
-    html += `<span class="tile${i >= full ? ' half' : ''}" style="--d:${delay}ms"><span>${item.emoji}</span></span>`;
-  }
-  return `<div class="tiles" aria-hidden="true">${html}</div>`;
-}
-
-// ctx: { metaHtml, sendLabel, keepLabel } describes what is being spent and how the buttons read
+// ctx: { spendLabel, amount, sendLabel, keepLabel, credit } describes what is being spent and how the buttons read
 function showPopup(usd, { items, spent30, recent }, ctx) {
   return new Promise((resolve) => {
     const pick = eggPickComparison(usd, items, recent);
@@ -83,7 +69,8 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     // Remember the last few headlines so the same amount doesn't keep reading the same way
     chrome.storage.local.set({ recentItems: [best.item.id, ...(recent || []).filter((id) => id !== best.item.id)].slice(0, 8) });
     const isGiving = best.item.cat === 'give';
-    const lead = isGiving ? "That's" : "You're giving up";
+    const otherText = `${head.n} ${head.noun}`.replace(/^l/, 'L'); // "Less than 1 …"
+    const otherSize = otherText.length > 52 ? 22 : otherText.length > 32 ? 27 : 34;
     // On a giving popup, offer to give the same amount instead (whole dollars)
     const donateAmount = Math.max(1, Math.round(usd));
     const donateUrl = `https://donate.givedirectly.org/?frequency=once&amountChosen=${donateAmount}`;
@@ -96,14 +83,14 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
       <style>
         :host { all: initial; }
         dialog {
-          --bg: #fff; --fg: #111; --muted: #6b6b6b; --line: rgba(0,0,0,.08); --tile: #f4f4f2;
+          --bg: #fff; --fg: #111; --muted: #6b6b6b; --line: rgba(0,0,0,.1);
           --quiet: #f2f2f2; --primary: #111; --primary-fg: #fff; --warn: #c2410c;
           --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --hold: ${HOLD_MS}ms;
-          box-sizing: border-box; width: 400px; max-width: calc(100vw - 32px);
-          margin: auto; padding: 24px; border: 0; border-radius: 14px;
+          box-sizing: border-box; width: 660px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow: auto;
+          margin: auto; padding: 26px; border: 0; border-radius: 22px;
           background: var(--bg); color: var(--fg);
           box-shadow: 0 0 0 1px var(--line), 0 24px 48px -12px rgba(0,0,0,.25);
-          font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
           -webkit-font-smoothing: antialiased; text-align: left;
           pointer-events: auto !important; outline: none; user-select: none;
           opacity: 1; transform: none;
@@ -113,35 +100,35 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
         dialog::backdrop { background: rgba(0,0,0,.5); transition: opacity 180ms ease; }
         @starting-style { dialog[open]::backdrop { opacity: 0; } }
         @media (prefers-color-scheme: dark) {
-          dialog { --bg: #1a1a1a; --fg: #f2f2f2; --muted: #a0a0a0; --line: rgba(255,255,255,.1); --tile: #262626;
+          dialog { --bg: #1a1a1a; --fg: #f2f2f2; --muted: #a0a0a0; --line: rgba(255,255,255,.14);
             --quiet: #2a2a2a; --primary: #f2f2f2; --primary-fg: #111; --warn: #fb923c; }
           dialog::backdrop { background: rgba(0,0,0,.65); }
         }
         * { pointer-events: auto !important; }
-        .meta { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0 0 12px; }
-        .meta b { color: var(--fg); font-weight: 500; }
-        h1 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-        .tiles { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
-        .tile { width: 40px; height: 40px; border-radius: 10px; background: var(--tile); display: grid; place-items: center;
-          font-size: 21px; line-height: 1; opacity: 1; transform: none;
-          transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
-        .tile.half > span { clip-path: inset(0 50% 0 0); }
-        /* Holding "send" makes the things you're giving up disappear, one at a time */
-        .holding .tile { opacity: .12; transform: scale(.88); transition-delay: var(--d); }
-        .give { margin: 16px 0 0; }
-        .give a { color: var(--fg); font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
-          text-decoration-color: var(--muted); cursor: pointer; border-radius: 4px; }
+        h1 { margin: 0 0 18px; font-size: 25px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+        .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .choice { box-sizing: border-box; min-height: 256px; padding: 20px; border-radius: 16px; display: flex; flex-direction: column; }
+        .order { box-shadow: inset 0 0 0 1px var(--line); }
+        .other { background: var(--primary); color: var(--primary-fg); opacity: 1; transition: opacity 200ms var(--ease-out); }
+        .label { margin: 0 0 8px; color: var(--muted); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .other .label { color: inherit; opacity: .72; }
+        .big { margin: 0 0 20px; font-size: 34px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em;
+          overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .other .big { font-size: var(--size); }
+        .choice button { width: 100%; margin-top: auto; flex: none; }
+        /* Holding "pay" makes the other choice fade away while its count drops */
+        .holding .other { opacity: .15; transition: opacity var(--hold) linear; }
+        .give { margin: 0 0 18px; }
+        .give a { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
         .give a::after { content: ' \\2192'; }
         .give a:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
-        @media (hover: hover) and (pointer: fine) { .give a:hover { text-decoration-color: var(--fg); } }
-        .sent { margin: 14px 0 0; color: var(--muted); }
-        .sent b { color: var(--warn); font-weight: 500; font-variant-numeric: tabular-nums; }
-        .foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px;
-          margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
-        button { font: inherit; font-weight: 500; border: 0; border-radius: 8px; height: 36px; padding: 0 16px;
+        .sent { margin: 16px 0 0; color: var(--muted); }
+        .sent + .sent { margin-top: 4px; }
+        .sent b { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; }
+        button { font: inherit; font-size: 16px; font-weight: 500; border: 0; border-radius: 12px; height: 48px; padding: 0 16px;
           cursor: pointer; transition: transform 140ms var(--ease-out), opacity 140ms ease; }
         button:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
-        .keep { background: var(--primary); color: var(--primary-fg); }
+        .keep { background: var(--primary-fg); color: var(--primary); }
         .keep:active { transform: scale(0.97); }
         /* The send path is deliberately the quiet, slow one */
         .send { position: relative; overflow: hidden; background: var(--quiet); color: var(--muted); touch-action: none; }
@@ -156,20 +143,29 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
         @media (prefers-reduced-motion: reduce) {
           dialog { transition: opacity 150ms ease; }
           @starting-style { dialog[open] { transform: none; } }
-          .holding .tile, .holding .send { transform: none; }
+          .holding .send { transform: none; }
+        }
+        @media (max-width: 559px) {
+          dialog { padding: 20px; }
+          .choices { grid-template-columns: minmax(0, 1fr); }
+          .choice { min-height: 0; }
         }
       </style>
-      <dialog aria-labelledby="t">
-        <p class="meta">${ctx.metaHtml}</p>
-        <h1 id="t">${lead} ${escapeHtml(head.n)} ${escapeHtml(head.noun)}.</h1>
-        ${tilesHtml(best)}
-        ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">Give ${formatUsd0(donateAmount)} through GiveDirectly instead</a></p>` : ''}
+      <dialog aria-labelledby="t" aria-describedby="order other">
+        <h1 id="t">Which would you rather have?</h1>
+        <div class="choices">
+          <div class="choice order">
+            <div id="order"><p class="label">${escapeHtml(ctx.spendLabel)}</p><p class="big">${escapeHtml(ctx.amount)}</p></div>
+            <button class="send" aria-label="${ctx.sendLabel}"><span>${ctx.sendLabel}</span><span class="fill" aria-hidden="true">${ctx.sendLabel}</span></button>
+          </div>
+          <div class="choice other" style="--size: ${otherSize}px">
+            <div id="other"><p class="label">The same money</p><p class="big count">${escapeHtml(otherText)}</p></div>
+            ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">Give ${formatUsd0(donateAmount)} through GiveDirectly instead</a></p>` : ''}
+            <button class="keep">${ctx.keepLabel}</button>
+          </div>
+        </div>
         ${sentLine ? `<p class="sent">${sentLine}</p>` : ''}
         ${ctx.credit ? `<p class="sent">${escapeHtml(ctx.credit)}</p>` : ''}
-        <div class="foot">
-          <button class="send" aria-label="${ctx.sendLabel}"><span>${ctx.sendLabel}</span><span class="fill" aria-hidden="true">${ctx.sendLabel}</span></button>
-          <button class="keep">${ctx.keepLabel}</button>
-        </div>
       </dialog>`;
 
     host.style.setProperty('pointer-events', 'auto', 'important');
@@ -177,9 +173,22 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     const send = root.querySelector('.send');
     let done = false;
     let holdTimer = null;
+    let frame = 0;
+    const countEl = root.querySelector('.count');
+    const other = root.querySelector('.other');
+    // While "Hold to pay" is held, the count drops toward 1; letting go puts it back
+    const countDown = (startedAt) => {
+      const left = 1 - Math.min(1, (performance.now() - startedAt) / HOLD_MS);
+      const { n, noun } = eggParts({ item: best.item, count: Math.max(1, Math.ceil(best.count * left)) });
+      countEl.textContent = left > 0.98 ? otherText : `${n} ${noun}`;
+      frame = requestAnimationFrame(() => countDown(startedAt));
+    };
     const endHold = () => {
       clearTimeout(holdTimer);
       holdTimer = null;
+      cancelAnimationFrame(frame);
+      countEl.textContent = otherText;
+      other.style.minHeight = '';
       dialog.classList.remove('holding');
     };
     const finish = (decision) => {
@@ -193,6 +202,8 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     const startHold = () => {
       if (holdTimer || done) return;
       dialog.classList.add('holding');
+      other.style.minHeight = `${other.offsetHeight}px`; // shorter wording must not shift the buttons
+      if (best.count > 1) countDown(performance.now());
       holdTimer = setTimeout(() => finish('continue'), HOLD_MS);
     };
 
@@ -231,7 +242,7 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     } catch (e) {
       dialog.setAttribute('open', ''); // fallback: no top layer, but still visible
     }
-    root.querySelector('.keep').focus(); // the easy default is not sending
+    root.querySelector('.keep').focus({ preventScroll: true }); // the easy default is not sending
   });
 }
 
@@ -240,12 +251,12 @@ function usdText(usd) {
 }
 
 function purchaseCtx(usd, site) {
-  return { metaHtml: `Paying <b>${usdText(usd)}</b> on ${escapeHtml(site || HERE)}`, sendLabel: 'Hold to pay', keepLabel: 'Keep my money' };
+  return { spendLabel: `This order on ${site || HERE}`, amount: usdText(usd), sendLabel: 'Hold to pay', keepLabel: 'Keep my money' };
 }
 
 function ethCtx(usd, ethAmount, priceIsLive) {
   const eth = ethAmount.toLocaleString(undefined, { maximumFractionDigits: 6 });
-  return { metaHtml: `Sending <b>${eth} ETH</b> · about <b>${usdText(usd)}</b>${priceIsLive ? '' : ' (est.)'}`, sendLabel: 'Hold to send', keepLabel: 'Keep my ETH', credit: priceIsLive ? 'ETH price powered by CoinGecko' : '' };
+  return { spendLabel: `Sending ${eth} ETH${priceIsLive ? '' : ' (price is a guess)'}`, amount: `About ${usdText(usd)}`, sendLabel: 'Hold to send', keepLabel: 'Keep my ETH', credit: priceIsLive ? 'ETH price powered by CoinGecko' : '' };
 }
 
 // Only the amount and the time are kept, for the 30-day total. The site is not saved.
@@ -260,7 +271,7 @@ function recordSpend(usd) {
 
 // The popup needs room. A checkout inside a small embedded frame asks the top page to show it instead.
 function canShowHere() {
-  return IS_TOP || (window.innerWidth >= 440 && window.innerHeight >= 400);
+  return IS_TOP || (window.innerWidth >= 440 && window.innerHeight >= 560);
 }
 
 function shouldAsk(usd) {

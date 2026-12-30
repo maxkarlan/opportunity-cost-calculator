@@ -8,7 +8,7 @@ Text to paste into the developer dashboard.
 
 Right before you spend, see what else that money buys.
 
-When you press the final pay button on a checkout, or send ETH from a wallet, a popup shows the amount as something you can picture: "You're giving up 5 nights in a London hotel." You can keep your money, or press and hold to go ahead.
+When you press the final pay button on a checkout, or send ETH from a wallet, a popup puts the amount beside something you can picture: $1,500, or 5 nights in a London hotel. Which would you rather have? You can keep your money, or press and hold to go ahead.
 
 - Works on Amazon, Shopify, Stripe and PayPal checkouts, Apple Pay and Google Pay, and many other pages with a pay button and a US dollar total
 - Works with ETH sent from browser wallets, on Ethereum and layer-2 networks that use ETH
