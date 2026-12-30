@@ -19,7 +19,8 @@ const EGG_CATEGORIES = [
 // unrestricted funds, on the charity's own site. GiveWell is the exception: its unrestricted fund mostly pays its own
 // running costs, so its link is the Top Charities Fund, which goes to all its top charities. That covers the surgeries
 // too, as no GiveWell top charity does those. Evidence Action runs deworming and safe water, both funded by GiveWell
-// and started at Innovations for Poverty Action (IPA). IPA tested the programs that give poor families livestock.
+// and started at Innovations for Poverty Action (IPA). IPA tested the programs that give poor families livestock,
+// and ran and tested phone tutoring in the Philippines (weekly 20-minute calls for 8 weeks, about $12 a child).
 // Forms that can't read an amount from the link get #oc-give, which give-fill.js types in. Against Malaria Foundation asks
 // for the donor's details before the amount, so there the donor types it.
 const EGG_CHARITIES = {
@@ -39,6 +40,7 @@ const EGG_DEFAULT_ITEMS = [
   { id: 'vitamina',  cat: 'give', to: 'hki', whole: true, emoji: '🧡', one: 'kid given vitamin A for a year',                    many: 'kids given vitamin A for a year',                      price: 2 },
   { id: 'bednet',    cat: 'give', to: 'amf', whole: true, emoji: '🛏️', one: 'malaria bed net',                                   many: 'malaria bed nets',                                     price: 6 },
   { id: 'smc1',      cat: 'give', to: 'mc', whole: true, emoji: '🦟', one: 'kid given 4 months of malaria-prevention pills',    many: 'kids given 4 months of malaria-prevention pills',      price: 7 },
+  { id: 'tutoring',  cat: 'give', to: 'ipa', whole: true, emoji: '📞', one: 'kid given 2 months of math tutoring by phone',      many: 'kids given 2 months of math tutoring by phone',        price: 12 },
   { id: 'cataract',  cat: 'give', to: 'givewell', whole: true, emoji: '👁️', one: 'sight-restoring cataract surgery',                  many: 'sight-restoring cataract surgeries',                   price: 100 },
   { id: 'cleft',     cat: 'give', to: 'givewell', whole: true, emoji: '🙂', one: 'cleft-repair surgery for a kid',                    many: 'cleft-repair surgeries for kids',                      price: 400 },
   { id: 'cow',       cat: 'give', to: 'ipa', whole: true, emoji: '🐄', one: 'dairy cow for a family in poverty',                 many: 'dairy cows for families in poverty',                   price: 500 },

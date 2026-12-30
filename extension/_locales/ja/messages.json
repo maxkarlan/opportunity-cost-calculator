@@ -74,6 +74,7 @@
   "i_vitamina": { "message": "子ども#人の1年分のビタミンA" },
   "i_bednet": { "message": "マラリアを防ぐ蚊帳 #張り" },
   "i_smc1": { "message": "子ども#人へのマラリア予防薬(4か月分)" },
+  "i_tutoring": { "message": "子ども#人への電話での算数指導(2か月分)" },
   "i_cataract": { "message": "視力を取り戻す白内障手術 #回" },
   "i_cleft": { "message": "子どもの口唇裂の手術 #回" },
   "i_cow": { "message": "貧困にある家族に贈る乳牛 #頭" },

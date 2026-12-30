@@ -74,6 +74,7 @@
   "i_vitamina": { "message": "Kind ein Jahr mit Vitamin A versorgt|Kinder ein Jahr mit Vitamin A versorgt" },
   "i_bednet": { "message": "Moskitonetz gegen Malaria|Moskitonetze gegen Malaria" },
   "i_smc1": { "message": "Kind 4 Monate lang mit Malariatabletten versorgt|Kinder 4 Monate lang mit Malariatabletten versorgt" },
+  "i_tutoring": { "message": "Kind mit 2 Monaten Mathe-Nachhilfe per Telefon|Kinder mit 2 Monaten Mathe-Nachhilfe per Telefon" },
   "i_cataract": { "message": "Augen-OP, die das Sehen zurückgibt|Augen-OPs, die das Sehen zurückgeben" },
   "i_cleft": { "message": "Lippenspalten-OP für ein Kind|Lippenspalten-OPs für Kinder" },
   "i_cow": { "message": "Milchkuh für eine Familie in Armut|Milchkühe für Familien in Armut" },

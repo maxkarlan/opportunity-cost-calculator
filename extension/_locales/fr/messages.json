@@ -74,6 +74,7 @@
   "i_vitamina": { "message": "enfant recevant de la vitamine A pendant un an|enfants recevant de la vitamine A pendant un an" },
   "i_bednet": { "message": "moustiquaire contre le paludisme|moustiquaires contre le paludisme" },
   "i_smc1": { "message": "enfant protégé du paludisme par 4 mois de comprimés|enfants protégés du paludisme par 4 mois de comprimés" },
+  "i_tutoring": { "message": "enfant aidé en maths par téléphone pendant 2 mois|enfants aidés en maths par téléphone pendant 2 mois" },
   "i_cataract": { "message": "opération de la cataracte qui rend la vue|opérations de la cataracte qui rendent la vue" },
   "i_cleft": { "message": "opération d'une fente labiale pour un enfant|opérations d'une fente labiale pour des enfants" },
   "i_cow": { "message": "vache laitière pour une famille pauvre|vaches laitières pour des familles pauvres" },

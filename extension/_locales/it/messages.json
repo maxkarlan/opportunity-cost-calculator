@@ -74,6 +74,7 @@
   "i_vitamina": { "message": "bambino con vitamina A per un anno|bambini con vitamina A per un anno" },
   "i_bednet": { "message": "zanzariera contro la malaria|zanzariere contro la malaria" },
   "i_smc1": { "message": "bambino che riceve pillole contro la malaria per 4 mesi|bambini che ricevono pillole contro la malaria per 4 mesi" },
+  "i_tutoring": { "message": "bambino che riceve 2 mesi di ripetizioni di matematica per telefono|bambini che ricevono 2 mesi di ripetizioni di matematica per telefono" },
   "i_cataract": { "message": "operazione di cataratta che ridà la vista|operazioni di cataratta che ridanno la vista" },
   "i_cleft": { "message": "operazione di labioschisi per un bambino|operazioni di labioschisi per bambini" },
   "i_cow": { "message": "mucca da latte per una famiglia in povertà|mucche da latte per famiglie in povertà" },

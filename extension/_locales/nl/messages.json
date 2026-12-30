@@ -74,6 +74,7 @@
   "i_vitamina": { "message": "kind een jaar lang vitamine A|kinderen een jaar lang vitamine A" },
   "i_bednet": { "message": "klamboe tegen malaria|klamboes tegen malaria" },
   "i_smc1": { "message": "kind met pillen tegen malaria voor 4 maanden|kinderen met pillen tegen malaria voor 4 maanden" },
+  "i_tutoring": { "message": "kind met 2 maanden bijles rekenen via de telefoon|kinderen met 2 maanden bijles rekenen via de telefoon" },
   "i_cataract": { "message": "staaroperatie die het zicht teruggeeft|staaroperaties die het zicht teruggeven" },
   "i_cleft": { "message": "schisisoperatie voor een kind|schisisoperaties voor kinderen" },
   "i_cow": { "message": "melkkoe voor een gezin in armoede|melkkoeien voor gezinnen in armoede" },

@@ -74,6 +74,7 @@
   "i_vitamina": { "message": "criança com vitamina A por um ano|crianças com vitamina A por um ano" },
   "i_bednet": { "message": "mosquiteiro contra a malária|mosquiteiros contra a malária" },
   "i_smc1": { "message": "criança com comprimidos contra a malária para 4 meses|crianças com comprimidos contra a malária para 4 meses" },
+  "i_tutoring": { "message": "criança com 2 meses de reforço de matemática por telefone|crianças com 2 meses de reforço de matemática por telefone" },
   "i_cataract": { "message": "cirurgia de catarata que devolve a visão|cirurgias de catarata que devolvem a visão" },
   "i_cleft": { "message": "cirurgia de lábio leporino para uma criança|cirurgias de lábio leporino para crianças" },
   "i_cow": { "message": "vaca leiteira para uma família na pobreza|vacas leiteiras para famílias na pobreza" },
