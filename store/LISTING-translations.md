@@ -14,7 +14,6 @@ Cuando pulsas el botón final de pago, un aviso pone el importe junto a algo que
 - Reconoce 30 monedas
 - Más de 50 comparaciones. Desactiva las que quieras o pon tus propios precios
 - Elige a partir de qué importe quieres que te avise
-- Muestra lo que has gastado en los últimos 30 días
 - Tus importes y ajustes se quedan en tu navegador. Sin cuenta ni anuncios
 
 Algunos pagos no se reconocen, y esos siguen su curso normal. Los precios de comparación son estimaciones de EE. UU., y las demás monedas se convierten a un cambio aproximado. Sin relación con las tiendas, servicios de pago u ONG mencionados.
@@ -31,7 +30,6 @@ Quand vous cliquez sur le dernier bouton de paiement, une fenêtre place le mont
 - Reconnaît 30 devises
 - Plus de 50 comparaisons. Désactivez celles que vous voulez ou fixez vos propres prix
 - Choisissez à partir de quel montant être interrogé
-- Affiche ce que vous avez dépensé ces 30 derniers jours
 - Vos montants et réglages restent dans votre navigateur. Sans compte ni publicité
 
 Certains paiements ne sont pas reconnus et se déroulent normalement. Les prix de comparaison sont des estimations américaines, et les autres devises sont converties à un taux approximatif. Sans lien avec les boutiques, services de paiement ou associations cités.
@@ -48,7 +46,6 @@ Wenn du auf den letzten Bezahlknopf drückst, stellt ein Fenster den Betrag nebe
 - Erkennt 30 Währungen
 - Über 50 Vergleiche. Schalte einzelne aus oder lege eigene Preise fest
 - Bestimme, ab welchem Betrag nachgefragt wird
-- Zeigt, was du in den letzten 30 Tagen ausgegeben hast
 - Beträge und Einstellungen bleiben in deinem Browser. Kein Konto, keine Werbung
 
 Manche Bezahlseiten werden nicht erkannt, dort läuft alles wie gewohnt. Die Vergleichspreise sind Schätzungen für die USA, andere Währungen werden zu ungefähren Kursen umgerechnet. Keine Verbindung zu den genannten Shops, Zahlungsdiensten oder Hilfsorganisationen.
@@ -65,7 +62,6 @@ Quando premi l'ultimo pulsante per pagare, un avviso mette l'importo accanto a q
 - Riconosce 30 valute
 - Più di 50 confronti. Disattiva quelli che vuoi o imposta i tuoi prezzi
 - Scegli da quale importo ricevere l'avviso
-- Mostra quanto hai speso negli ultimi 30 giorni
 - Importi e impostazioni restano nel tuo browser. Nessun account, nessuna pubblicità
 
 Alcuni pagamenti non vengono riconosciuti e proseguono normalmente. I prezzi di confronto sono stime per gli USA, e le altre valute sono convertite a un cambio approssimativo. Nessun legame con i negozi, i servizi di pagamento o le organizzazioni citate.
@@ -82,7 +78,6 @@ Quando você clica no botão final de pagamento, um aviso coloca o valor ao lado
 - Reconhece 30 moedas
 - Mais de 50 comparações. Desative as que quiser ou defina seus próprios preços
 - Escolha a partir de que valor quer ser avisado
-- Mostra quanto você gastou nos últimos 30 dias
 - Seus valores e configurações ficam no seu navegador. Sem conta, sem anúncios
 
 Alguns pagamentos não são reconhecidos e seguem normalmente. Os preços de comparação são estimativas dos EUA, e as outras moedas são convertidas por uma cotação aproximada. Sem vínculo com as lojas, serviços de pagamento ou ONGs citadas.
@@ -99,7 +94,6 @@ Als je op de laatste betaalknop klikt, zet een venster het bedrag naast iets wat
 - Herkent 30 valuta's
 - Meer dan 50 vergelijkingen. Zet ze uit of vul je eigen prijzen in
 - Kies vanaf welk bedrag je een vraag krijgt
-- Toont wat je de afgelopen 30 dagen hebt uitgegeven
 - Je bedragen en instellingen blijven in je browser. Geen account, geen advertenties
 
 Sommige betaalpagina's worden niet herkend, en daar gaat alles gewoon door. De vergelijkingsprijzen zijn schattingen voor de VS, en andere valuta's worden omgerekend tegen een geschatte koers. Geen band met de genoemde winkels, betaaldiensten of goede doelen.
@@ -116,7 +110,6 @@ Sommige betaalpagina's worden niet herkend, en daar gaat alles gewoon door. De v
 - 30の通貨に対応
 - 50種類以上の比較。不要なものはオフにでき、価格も変更できます
 - 表示する最低金額を設定できます
-- 過去30日間に使った金額を表示
 - 金額と設定はブラウザの中だけに保存。アカウント不要、広告なし
 
 一部の支払い画面は認識されず、その場合は通常どおり進みます。比較に使う価格はアメリカでのおおよその目安で、ほかの通貨はおおよそのレートで換算します。記載のショップ、決済サービス、慈善団体とは関係ありません。

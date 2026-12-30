@@ -39,10 +39,6 @@ function ocToUsd(amount, currency) {
   return rate && amount > 0 ? amount * OC_PER_EUR.USD / rate : null;
 }
 
-function ocFromUsd(usd, currency) {
-  return usd * (OC_PER_EUR[currency] || OC_PER_EUR.USD) / OC_PER_EUR.USD;
-}
-
 const OC_HOST_CURRENCY = [
   [/\.ca$/, 'CAD'], [/\.com\.au$/, 'AUD'], [/\.co\.nz$/, 'NZD'], [/\.com\.hk$|\.hk$/, 'HKD'], [/\.sg$/, 'SGD'], [/\.com\.mx$|\.mx$/, 'MXN'],
   [/\.se$/, 'SEK'], [/\.no$/, 'NOK'], [/\.dk$/, 'DKK'], [/\.is$/, 'ISK'], [/\.jp$/, 'JPY'], [/\.cn$/, 'CNY'],

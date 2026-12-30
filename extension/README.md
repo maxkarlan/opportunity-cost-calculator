@@ -18,7 +18,7 @@ transactions and ordinary online purchases.
    amount is the whole plan ("4 payments of $25" is $100). If you just held to pay for the same purchase
    at the shop, it doesn't ask or count it again.
 
-Donations never bring up the popup and aren't counted (`donation.js`): it goes by the pay button's words, the
+Donations never bring up the popup (`donation.js`): it goes by the pay button's words, the
 page's address, and its title or main heading. A shop order with a donation added still counts as a purchase.
 
 A checkout inside a small embedded frame asks the top page to show the popup (`background.js` relays).
@@ -27,7 +27,7 @@ It fails open: no button, no total, or any error lets the spend through.
 ## The nudge
 
 "Which would you rather have?", with the order beside what else the money buys. Press-and-hold (1.4s)
-to go ahead while the other choice counts down and fades, keeping your money as the default, and one running total of what you held through in the last 30 days.
+to go ahead while the other choice counts down and fades, keeping your money as the default.
 
 ## Comparisons
 
@@ -60,7 +60,6 @@ doesn't come first. The ETH parts are in English only.
   Japanese (`detect.js`, `words.js`). In other languages only shops whose button is known by its code are caught.
 - The translations and the non-English checkout wording were not checked by native speakers or on live shops.
 - Can't see purchases in phone apps or auto-renewing subscriptions.
-- The 30-day total counts ETH the wallet accepted and purchases you held to pay, not confirmed charges.
 - PayPal's live checkout, the pay-later pages and real MetaMask are not yet verified.
 
 ## Install

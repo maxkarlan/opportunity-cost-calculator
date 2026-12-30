@@ -4,11 +4,9 @@ importScripts('eth-background.js'); // eth-only
 // Nothing runs until you agree on the first-run page. People updating from a version
 // without that page see it once too.
 chrome.runtime.onInstalled.addListener(async () => {
-  const { consented, spendLog, sentLog } = await chrome.storage.local.get(['consented', 'spendLog', 'sentLog']);
-  // Versions before 2.6 also saved the site name with each spend. It was never used, so drop it.
-  const strip = (log) => log.map(({ t, usd }) => ({ t, usd }));
-  if (spendLog) await chrome.storage.local.set({ spendLog: strip(spendLog) });
-  if (sentLog) await chrome.storage.local.set({ sentLog: strip(sentLog) });
+  const { consented } = await chrome.storage.local.get('consented');
+  // Earlier versions kept a list of what you spent. Nothing uses it any more, so delete it.
+  await chrome.storage.local.remove(['spendLog', 'sentLog']);
   if (consented !== true) chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
 });
 

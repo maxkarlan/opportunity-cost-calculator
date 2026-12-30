@@ -16,7 +16,6 @@ When you press the final pay button on a checkout, a popup puts the amount besid
 - Reads 30 currencies, including US, Canadian and Australian dollars, pounds, euros and yen
 - More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off or set your own prices
 - Set the smallest amount you want to be asked about
-- Shows what you've gone ahead with in the last 30 days
 - Your amounts and settings stay in your browser. No account, no ads
 
 Available in English, Spanish, French, German, Italian, Brazilian Portuguese, Dutch and Japanese, and recognizes checkouts in those languages. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough US estimates, and other currencies are converted at approximate rates. Not affiliated with any store, payment service or charity named here.
@@ -29,7 +28,7 @@ Available in English, Spanish, French, German, Italian, Brazilian Portuguese, Du
 
 **Single purpose:** Shows what else an amount of money buys at the moment you are about to spend it.
 
-**storage:** Saves your settings, recently shown comparisons, and the amount and time of spends you go ahead with, for the 30-day total. All of it stays in the browser.
+**storage:** Saves your settings, recently shown comparisons, and the amount and time of the latest purchase or donation, to avoid asking twice about it. All of it stays in the browser.
 
 **Content scripts on all sites:** A purchase can happen on any website, so the extension has to look for a final pay button and order total wherever you shop. One script runs in the page's own context because browser payment sheets can only be paused there. Nothing runs until the user agrees on the first-run page.
 

@@ -16,7 +16,7 @@ It covers online checkouts (Amazon, Shopify, Stripe, PayPal, Apple Pay, Google P
 ## How it works
 
 - A script in the page wraps the wallet provider (`window.ethereum` and any EIP-6963 announced wallets) and pauses every `eth_sendTransaction` that sends ETH, on Ethereum and the layer-2 networks that use ETH. Other coins pass through.
-- The extension converts the amount to dollars with the ETH price from CoinGecko (fetched when you're about to send), then picks the item from a ladder (eggs, lattes, dinners, concert tickets, nights in London, flights, rent, cars, houses) that gives a small, easy-to-picture count, with two neighbors as alternatives. It also shows how much you've sent in the last 30 days.
+- The extension converts the amount to dollars with the ETH price from CoinGecko (fetched when you're about to send), then picks the item from a ladder (eggs, lattes, dinners, concert tickets, nights in London, flights, rent, cars, houses) that gives a small, easy-to-picture count, with two neighbors as alternatives.
 - **Keep my ETH** is the default and rejects the transaction. **Hold to send** has to be pressed and held, and what else the money buys counts down and fades while you hold it.
 - Click the toolbar icon to turn comparison items on or off and set your own prices.
 

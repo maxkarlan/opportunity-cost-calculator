@@ -2,7 +2,6 @@
 //   1. main-world.js reports a browser payment sheet (Payment Request, Google Pay, Apple Pay)
 //   2. a click on a checkout's final "pay" button (detect.js)
 // Comparison items and picking logic live in items.js. Everything fails open.
-const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 const HOLD_MS = 1400;          // how long "Hold to pay" must be held
 const GRACE_MS = 10000;        // after you hold to pay, don't ask again for the same purchase
 const DEFAULT_MIN_AMOUNT = 20; // purchases under this (USD) are never interrupted
@@ -38,10 +37,8 @@ chrome.storage.onChanged.addListener((changes) => {
 
 function loadPopupData() {
   return new Promise((resolve) => {
-    chrome.storage.local.get(['itemOverrides', 'spendLog', 'sentLog', 'recentItems'], (stored) => {
-      const cutoff = Date.now() - THIRTY_DAYS;
-      const spent30 = [...((stored && stored.spendLog) || []), ...((stored && stored.sentLog) || [])].filter((e) => e.t > cutoff).reduce((sum, e) => sum + e.usd, 0);
-      resolve({ items: eggResolveItems(stored && stored.itemOverrides), spent30, recent: (stored && stored.recentItems) || [] });
+    chrome.storage.local.get(['itemOverrides', 'recentItems'], (stored) => {
+      resolve({ items: eggResolveItems(stored && stored.itemOverrides), recent: (stored && stored.recentItems) || [] });
     });
   });
 }
@@ -59,7 +56,7 @@ function formatUsd0(n) {
 }
 
 // ctx: { spendLabel, amount, sendLabel, keepLabel, credit } describes what is being spent and how the buttons read
-function showPopup(usd, { items, spent30, recent }, ctx) {
+function showPopup(usd, { items, recent }, ctx) {
   return new Promise((resolve) => {
     const pick = eggPickComparison(usd, items, recent);
     if (!pick) { resolve('continue'); return; }
@@ -74,8 +71,6 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     const donateAmount = Math.max(1, Math.round(usd));
     const donateText = formatUsd0(donateAmount).replace(/^\$/, ctx.currency && ctx.currency !== 'USD' ? 'US$$' : '$$');
     const donateUrl = `https://donate.givedirectly.org/?frequency=once&amountChosen=${donateAmount}`;
-    const spentText = ocFormatMoney(ocFromUsd(spent30, ctx.currency || 'USD'), ctx.currency || 'USD', true);
-    const sentLine = spent30 >= 1 ? escapeHtml(ocMsg('spent', '\n')).replace('\n', `<b>${escapeHtml(spentText)}</b>`) : '';
 
     const host = document.createElement('div');
     host.id = 'opp-cost-host';
@@ -124,9 +119,7 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
         .give a { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
         .give a::after { content: ' \\2192'; }
         .give a:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
-        .sent { margin: 16px 0 0; color: var(--muted); }
-        .sent + .sent { margin-top: 4px; }
-        .sent b { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; }
+        .credit { margin: 16px 0 0; color: var(--muted); }
         button { font: inherit; font-size: 16px; font-weight: 500; border: 0; border-radius: 12px; height: 48px; padding: 0 16px;
           cursor: pointer; transition: transform 140ms var(--ease-out), opacity 140ms ease; }
         button:focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; }
@@ -166,8 +159,7 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
             <button class="keep">${escapeHtml(ctx.keepLabel)}</button>
           </div>
         </div>
-        ${sentLine ? `<p class="sent">${sentLine}</p>` : ''}
-        ${ctx.credit ? `<p class="sent">${escapeHtml(ctx.credit)}</p>` : ''}
+        ${ctx.credit ? `<p class="credit">${escapeHtml(ctx.credit)}</p>` : ''}
       </dialog>`;
 
     host.style.setProperty('pointer-events', 'auto', 'important');
@@ -259,16 +251,6 @@ function purchaseCtx({ amount, currency, site, later }) {
   };
 }
 
-// Only the amount and the time are kept, for the 30-day total. The site is not saved.
-function recordSpend(usd) {
-  chrome.storage.local.get(['spendLog'], (stored) => {
-    const cutoff = Date.now() - THIRTY_DAYS;
-    const log = ((stored && stored.spendLog) || []).filter((e) => e.t > cutoff);
-    log.push({ t: Date.now(), usd: Math.round(usd * 100) / 100 });
-    chrome.storage.local.set({ spendLog: log });
-  });
-}
-
 // The popup needs room. A checkout inside a small embedded frame asks the top page to show it instead.
 function canShowHere() {
   return IS_TOP || (window.innerWidth >= 440 && window.innerHeight >= 560);
@@ -326,7 +308,6 @@ async function gate(usd, customCtx, purchase) {
       }
       if (!customCtx) {
         graceUntil = Date.now() + GRACE_MS;
-        recordSpend(usd);
         chrome.storage.local.set({ lastHeld: { t: Date.now(), usd } });
       }
       return decision;

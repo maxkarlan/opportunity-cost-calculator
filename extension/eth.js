@@ -6,7 +6,6 @@ function ethCtx(usd, ethAmount, priceIsLive) {
 
 // ETH transactions reported by inject.js
 const FALLBACK_ETH_PRICE = 3000;
-const approvedEth = new Map(); // request id -> usd, for transactions you held to send
 
 function getEthPrice() {
   return new Promise((resolve) => {
@@ -20,11 +19,6 @@ function getEthPrice() {
 
 window.addEventListener('message', async (event) => {
   if (event.source !== window || !event.data) return;
-  if (event.data.type === 'EGG_TX_SENT' && approvedEth.has(event.data.id)) {
-    recordSpend(approvedEth.get(event.data.id)); // the wallet accepted it
-    approvedEth.delete(event.data.id);
-    return;
-  }
   if (event.data.type !== 'EGG_TX_REQUEST') return;
   const { id, ethAmount, isEth } = event.data;
   if (typeof id !== 'string' || !(ethAmount > 0)) return;
@@ -35,7 +29,6 @@ window.addEventListener('message', async (event) => {
       const { ethPrice, priceIsLive } = await getEthPrice();
       const usd = ethAmount * ethPrice;
       decision = await gate(usd, ethCtx(usd, ethAmount, priceIsLive));
-      if (decision === 'continue') approvedEth.set(id, usd);
     } else if (testMode) {
       toast('Test mode: this wallet is on a network that does not use ETH, so no popup. Transaction blocked.');
       decision = 'cancel';

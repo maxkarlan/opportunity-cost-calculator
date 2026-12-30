@@ -89,17 +89,10 @@ document.getElementById('reset').addEventListener('click', async () => {
 
 load();
 
-// Minimum purchase amount and the 30-day total
+// Minimum purchase amount
 const minInput = document.getElementById('min');
-chrome.storage.local.get(['minAmount', 'spendLog', 'sentLog'], ({ minAmount, spendLog = [], sentLog = [] }) => {
-  spendLog = [...spendLog, ...sentLog];
+chrome.storage.local.get(['minAmount'], ({ minAmount }) => {
   minInput.value = fmt(typeof minAmount === 'number' ? minAmount : 20);
-  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const recent = spendLog.filter((e) => e.t > cutoff);
-  const total = recent.reduce((sum, e) => sum + e.usd, 0);
-  document.getElementById('spent').textContent = recent.length
-    ? ocMsg('p_spent', total.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }), recent.length)
-    : ocMsg('p_none');
 });
 minInput.addEventListener('change', async () => {
   const v = readNumber(minInput.value);

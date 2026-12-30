@@ -63,16 +63,12 @@
         const tx = Array.isArray(args.params) ? args.params[0] : null;
         const ethAmount = tx && tx.value ? weiToEth(tx.value) : 0;
         if (ethAmount > 0) {
-          const { id, decision } = await askUser(ethAmount, await sendsRealEth(originalRequest));
+          const { decision } = await askUser(ethAmount, await sendsRealEth(originalRequest));
           if (decision !== 'continue') {
             const err = new Error('User rejected the request (opportunity cost).');
             err.code = 4001; // EIP-1193 userRejectedRequest
             throw err;
           }
-          const result = await originalRequest(args);
-          // The wallet accepted it: let the content script add it to the 30-day tally
-          window.postMessage({ type: 'EGG_TX_SENT', id }, '*');
-          return result;
         }
       }
       return originalRequest(args);
