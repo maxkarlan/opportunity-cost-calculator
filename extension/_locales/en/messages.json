@@ -29,6 +29,7 @@
   "p_on": { "message": "On" },
   "p_min": { "message": "Ask when over (US dollars)" },
   "p_mode": { "message": "Philanthropy mode" },
+  "p_none": { "message": "None (never)" },
   "p_partial": { "message": "Partial (1 in 2)" },
   "p_full": { "message": "Full (always)" },
   "p_test": { "message": "Test mode: show what it sees, buy nothing" },

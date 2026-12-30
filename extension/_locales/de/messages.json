@@ -29,6 +29,7 @@
   "p_on": { "message": "Eingeschaltet" },
   "p_min": { "message": "Nachfragen ab (US-Dollar)" },
   "p_mode": { "message": "Spendenmodus" },
+  "p_none": { "message": "Aus (nie)" },
   "p_partial": { "message": "Teilweise (1 von 2)" },
   "p_full": { "message": "Voll (immer)" },
   "p_test": { "message": "Testmodus: ansehen, nichts kaufen" },

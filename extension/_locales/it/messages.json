@@ -29,6 +29,7 @@
   "p_on": { "message": "Attiva" },
   "p_min": { "message": "Chiedi oltre (dollari USA)" },
   "p_mode": { "message": "Modalità filantropia" },
+  "p_none": { "message": "Nessuna (mai)" },
   "p_partial": { "message": "Parziale (1 volta su 2)" },
   "p_full": { "message": "Completa (sempre)" },
   "p_test": { "message": "Modalità di prova: vedi, non compri nulla" },

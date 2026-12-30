@@ -29,6 +29,7 @@
   "p_on": { "message": "Activada" },
   "p_min": { "message": "Avisar a partir de (dólares)" },
   "p_mode": { "message": "Modo filantropía" },
+  "p_none": { "message": "Ninguno (nunca)" },
   "p_partial": { "message": "Parcial (1 de cada 2)" },
   "p_full": { "message": "Completo (siempre)" },
   "p_test": { "message": "Modo de prueba: ver sin comprar nada" },

@@ -29,6 +29,7 @@
   "p_on": { "message": "Aan" },
   "p_min": { "message": "Vragen vanaf (US-dollar)" },
   "p_mode": { "message": "Filantropiemodus" },
+  "p_none": { "message": "Geen (nooit)" },
   "p_partial": { "message": "Gedeeltelijk (1 op 2)" },
   "p_full": { "message": "Volledig (altijd)" },
   "p_test": { "message": "Testmodus: bekijken, niets kopen" },

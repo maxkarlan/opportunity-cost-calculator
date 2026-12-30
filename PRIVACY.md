@@ -20,7 +20,7 @@ Removing the extension deletes all of this.
 
 ## What leaves your browser
 
-Only one thing, and only when you click it. If you click a link to give instead, the donation page of the charity named in it opens, with the amount in the link. Those pages are on every.org, evidenceaction.org and helenkellerintl.org. The extension is not affiliated with them or the charities.
+Only one thing, and only when you click it. If you click a link to give instead, the donation page on that charity's own site opens. The link carries the amount where the site can use it, and on three of the sites (GiveWell, Malaria Consortium and Innovations for Poverty Action) the extension types the amount into the form for you. It never submits the form. The extension is not affiliated with them or the charities.
 
 Nothing is sent to the developer. Nothing is sold, used for ads, or used to judge creditworthiness.
 

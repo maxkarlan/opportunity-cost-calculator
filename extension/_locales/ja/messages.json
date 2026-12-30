@@ -29,6 +29,7 @@
   "p_on": { "message": "オン" },
   "p_min": { "message": "表示する最低金額(米ドル)" },
   "p_mode": { "message": "寄付モード" },
+  "p_none": { "message": "なし(表示しない)" },
   "p_partial": { "message": "一部(2回に1回)" },
   "p_full": { "message": "すべて(毎回)" },
   "p_test": { "message": "テストモード: 何も購入しない" },

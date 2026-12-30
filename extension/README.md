@@ -34,12 +34,13 @@ to go ahead while the other choice counts down and fades, keeping your money as 
 More than 50 comparisons across food, fun, things, travel, living and giving (`items.js`). Each popup
 shows one, drawn at random from everything that lands on a small count, skipping recent headlines.
 Giving comparisons (bed nets, malaria pills, deworming, wells and more) show their real count
-("1,500 kids dewormed for a year"), appear about half the time (every time in full philanthropy mode), and
+("1,500 kids dewormed for a year"), appear about half the time (every time in full philanthropy mode, never in none), and
 carry a link to give the same amount to a charity, which also calls off the purchase. Giving prices are rough
 ballparks. Each item links to a GiveWell top charity where one does that work (Against Malaria Foundation, Malaria
 Consortium, Helen Keller Intl), to Evidence Action for deworming and water, to Innovations for Poverty Action for
 the cow, and to GiveWell's Top Charities Fund for the rest. Gifts are
-unrestricted, except to that fund (`EGG_CHARITIES` in `items.js`).
+unrestricted, except to that fund (`EGG_CHARITIES` in `items.js`). Links open the charity's own site; `give-fill.js` types
+the amount in where a form can't read it from the link.
 
 ## Languages
 
@@ -52,7 +53,7 @@ doesn't come first. The ETH parts are in English only.
 
 - On/off switch. The extension stays off until you agree on the page that opens after install
 - Minimum amount to ask about, in US dollars (default $20; applies to ETH too)
-- Philanthropy mode: partial (the default) shows giving about half the time, full shows only giving. If every
+- Philanthropy mode: partial (the default) shows giving about half the time, full shows only giving, none leaves it out. If every
   giving item is turned off, full falls back to the everyday ones
 - Test mode: a badge shows which pay button and total it sees, and a recognized pay button or
   transaction never goes through

@@ -16,17 +16,19 @@ const EGG_CATEGORIES = [
 ];
 
 // Where the "give instead" link on a giving popup goes (an item's `to`). Gifts go to the charity's general,
-// unrestricted funds, with the amount filled in. GiveWell is the exception: its unrestricted fund mostly pays its own
+// unrestricted funds, on the charity's own site. GiveWell is the exception: its unrestricted fund mostly pays its own
 // running costs, so its link is the Top Charities Fund, which goes to all its top charities. That covers the surgeries
 // too, as no GiveWell top charity does those. Evidence Action runs deworming and safe water, both funded by GiveWell
 // and started at Innovations for Poverty Action (IPA). IPA tested the programs that give poor families livestock.
+// Forms that can't read an amount from the link get #oc-give, which give-fill.js types in. Against Malaria Foundation asks
+// for the donor's details before the amount, so there the donor types it.
 const EGG_CHARITIES = {
-  amf:      { the: true, name: 'Against Malaria Foundation', url: 'https://www.every.org/againstmalaria?amount=AMOUNT&frequency=ONCE#donate' },
-  mc:       { name: 'Malaria Consortium', url: 'https://www.every.org/malaria-consortium?amount=AMOUNT&frequency=ONCE#donate' },
+  amf:      { the: true, name: 'Against Malaria Foundation', url: 'https://www.againstmalaria.com/Donate.aspx' },
+  mc:       { name: 'Malaria Consortium', url: 'https://www.malariaconsortium.org/mc-us/how-to-donate-to-mc-us/donate-now-to-mc-us#oc-give=AMOUNT' },
   hki:      { name: 'Helen Keller Intl', url: 'https://giving.helenkellerintl.org/-/XNLWLYAM?amount=AMOUNT&currency=USD&recurring=once' },
-  givewell: { the: true, name: 'GiveWell Top Charities Fund', url: 'https://www.every.org/givewell-top-charities-fund?amount=AMOUNT&frequency=ONCE#donate' },
+  givewell: { the: true, name: 'GiveWell Top Charities Fund', url: 'https://secure.givewell.org/#oc-give=AMOUNT' },
   evidence: { name: 'Evidence Action', url: 'https://www.evidenceaction.org/donate?form=donateevidenceaction&amount=AMOUNT&currency=USD&recurring=once' },
-  ipa:      { name: 'Innovations for Poverty Action', url: 'https://www.every.org/poverty-action?amount=AMOUNT&frequency=ONCE#donate' }
+  ipa:      { name: 'Innovations for Poverty Action', url: 'https://donate.poverty-action.org/campaign/736215/donate#oc-give=AMOUNT' }
 };
 
 // whole: true means the count is never shown as a half (you can't half-fund a surgery)
@@ -112,8 +114,8 @@ function eggAllItems(custom) {
 }
 
 // Merge user overrides ({ [id]: { price, enabled } }) into the default list.
-// Philanthropy mode: 'full' keeps only giving, unless every giving item is turned off; anything else
-// is partial, the usual mix.
+// Philanthropy mode: 'full' keeps only giving and 'none' leaves it out, unless that would leave nothing; anything
+// else is partial, the usual mix.
 function eggResolveItems(overrides, givingMode, custom) {
   overrides = overrides || {};
   const on = eggAllItems(custom).map((item) => {
@@ -124,8 +126,9 @@ function eggResolveItems(overrides, givingMode, custom) {
       enabled: o.enabled !== false
     };
   }).filter((i) => i.enabled);
-  const giving = on.filter((i) => i.cat === 'give');
-  return givingMode === 'full' && giving.length ? giving : on;
+  const wanted = givingMode === 'full' ? on.filter((i) => i.cat === 'give')
+    : givingMode === 'none' ? on.filter((i) => i.cat !== 'give') : on;
+  return wanted.length ? wanted : on;
 }
 
 function eggWeightedPick(list, rnd) {

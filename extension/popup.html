@@ -33,7 +33,7 @@
     .item.off .price input { color: var(--faint); }
     select { height: 24px; max-width: 170px; padding: 0 2px; border: 0; border-radius: 5px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
     select:hover { background: var(--field-hover); }
-    .full .everyday { display: none; }
+    .full .everyday, .none .giving { display: none; }
     .remove { width: 20px; margin: 0 -6px 0 -4px; font-size: 15px; line-height: 1; }
     .add { min-height: 34px; }
     #add-form { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
@@ -60,7 +60,7 @@
   <div class="list">
     <label class="item"><input type="checkbox" id="on"><span class="name" data-i18n="p_on">On</span></label>
     <label class="item"><span class="name" data-i18n="p_min">Ask when over (US dollars)</span><span class="price">$<input id="min" type="text" inputmode="decimal"></span></label>
-    <label class="item"><span class="name" data-i18n="p_mode">Philanthropy mode</span><select id="mode"><option value="partial" data-i18n="p_partial">Partial (1 in 2)</option><option value="full" data-i18n="p_full">Full (always)</option></select></label>
+    <label class="item"><span class="name" data-i18n="p_mode">Philanthropy mode</span><select id="mode"><option value="none" data-i18n="p_none">None (never)</option><option value="partial" data-i18n="p_partial">Partial (1 in 2)</option><option value="full" data-i18n="p_full">Full (always)</option></select></label>
   </div>
   <div class="list" style="border-top:0">
     <label class="item"><input type="checkbox" id="test"><span class="name" data-i18n="p_test">Test mode: show what it sees, buy nothing</span></label>

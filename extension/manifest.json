@@ -48,6 +48,17 @@
       ],
       "run_at": "document_start",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://secure.givewell.org/*",
+        "https://www.malariaconsortium.org/*",
+        "https://donate.poverty-action.org/*"
+      ],
+      "js": [
+        "give-fill.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "background": {

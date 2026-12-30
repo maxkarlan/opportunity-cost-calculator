@@ -47,7 +47,7 @@ function render(overrides, custom) {
     const o = overrides[item.id] || {};
     const enabled = o.enabled !== false;
     const row = document.createElement('label');
-    row.className = 'item' + (enabled ? '' : ' off') + (item.cat === 'give' ? '' : ' everyday');
+    row.className = 'item' + (enabled ? '' : ' off') + (item.cat === 'give' ? ' giving' : ' everyday');
 
     const cb = document.createElement('input');
     cb.type = 'checkbox';
@@ -83,7 +83,7 @@ function render(overrides, custom) {
 
 function categoryHeader(cat) {
   const header = document.createElement('div');
-  header.className = 'cat' + (cat === 'give' ? '' : ' everyday');
+  header.className = 'cat' + (cat === 'give' ? ' giving' : ' everyday');
   header.textContent = ocMsg(`c_${cat}`);
   return header;
 }
@@ -181,10 +181,11 @@ minInput.addEventListener('change', async () => {
   else { minInput.value = 20; flash(ocMsg('p_badamount')); }
 });
 
-// Philanthropy mode: partial mixes giving in, full shows only giving, so the everyday items are hidden here
+// Philanthropy mode: partial mixes giving in. Full shows only giving and none leaves it out, so the items that can't
+// come up are hidden here
 const modeSelect = document.getElementById('mode');
-const showMode = (mode) => { modeSelect.value = mode; list.classList.toggle('full', mode === 'full'); };
-chrome.storage.local.get(['givingMode'], ({ givingMode }) => showMode(givingMode === 'full' ? 'full' : 'partial'));
+const showMode = (mode) => { modeSelect.value = mode; for (const m of ['full', 'none']) list.classList.toggle(m, mode === m); };
+chrome.storage.local.get(['givingMode'], ({ givingMode }) => showMode(['full', 'none'].includes(givingMode) ? givingMode : 'partial'));
 modeSelect.addEventListener('change', async () => {
   showMode(modeSelect.value);
   await chrome.storage.local.set({ givingMode: modeSelect.value });
