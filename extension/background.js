@@ -17,7 +17,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !sender.tab) return false;
   if (message.type === 'oc-show') {
-    chrome.tabs.sendMessage(sender.tab.id, { type: 'oc-show-top', usd: message.usd, site: message.site }, { frameId: 0 }, (response) => {
+    chrome.tabs.sendMessage(sender.tab.id, { type: 'oc-show-top', purchase: message.purchase }, { frameId: 0 }, (response) => {
       sendResponse(chrome.runtime.lastError || !response ? { decision: 'continue' } : response);
     });
     return true; // async response

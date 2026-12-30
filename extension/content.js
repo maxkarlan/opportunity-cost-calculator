@@ -73,7 +73,8 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
     // On a giving popup, offer to give the same amount instead (whole dollars)
     const donateAmount = Math.max(1, Math.round(usd));
     const donateUrl = `https://donate.givedirectly.org/?frequency=once&amountChosen=${donateAmount}`;
-    const sentLine = spent30 >= 1 ? `You've already spent about <b>${formatUsd0(spent30)}</b> in the last 30 days.` : '';
+    const spentText = ocFormatMoney(ocFromUsd(spent30, ctx.currency || 'USD'), ctx.currency || 'USD', true);
+    const sentLine = spent30 >= 1 ? `You've already spent about <b>${escapeHtml(spentText)}</b> in the last 30 days.` : '';
 
     const host = document.createElement('div');
     host.id = 'opp-cost-host';
@@ -159,7 +160,7 @@ function showPopup(usd, { items, spent30, recent }, ctx) {
           </div>
           <div class="choice other" style="--size: ${otherSize}px">
             <div id="other"><p class="label">The same money</p><p class="big count">${escapeHtml(otherText)}</p></div>
-            ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">Give ${formatUsd0(donateAmount)} through GiveDirectly instead</a></p>` : ''}
+            ${isGiving ? `<p class="give"><a href="${donateUrl}" target="_blank" rel="noopener noreferrer">Give ${ctx.currency && ctx.currency !== 'USD' ? 'US' : ''}${formatUsd0(donateAmount)} through GiveDirectly instead</a></p>` : ''}
             <button class="keep">${ctx.keepLabel}</button>
           </div>
         </div>
@@ -249,8 +250,12 @@ function usdText(usd) {
   return usd >= 100 ? formatUsd0(usd) : formatUsd(usd);
 }
 
-function purchaseCtx(usd, site) {
-  return { spendLabel: `This order on ${site || HERE}`, amount: usdText(usd), sendLabel: 'Hold to pay', keepLabel: 'Keep my money' };
+// purchase: { amount, currency, usd, site, later }. later is the pay-later company's name, on its own pages.
+function purchaseCtx({ amount, currency, site, later }) {
+  return {
+    spendLabel: later ? `Paying later with ${later}` : `This order on ${site || HERE}`,
+    amount: ocFormatMoney(amount, currency), currency, sendLabel: 'Hold to pay', keepLabel: 'Keep my money'
+  };
 }
 
 // Only the amount and the time are kept, for the 30-day total. The site is not saved.
@@ -272,20 +277,31 @@ function shouldAsk(usd) {
   return isOn() && usd >= minAmount && Date.now() > graceUntil;
 }
 
-function showSomewhere(usd, ctx) {
-  if (canShowHere()) return loadPopupData().then((data) => showPopup(usd, data, ctx || purchaseCtx(usd)));
+function showSomewhere(usd, customCtx, purchase) {
+  if (canShowHere()) return loadPopupData().then((data) => showPopup(usd, data, customCtx || purchaseCtx(purchase)));
   return new Promise((resolve) => {
-    chrome.runtime.sendMessage({ type: 'oc-show', usd, site: HERE }, (response) => {
+    chrome.runtime.sendMessage({ type: 'oc-show', purchase: { ...purchase, site: HERE } }, (response) => {
       // No answer (extension reloaded, top page can't run scripts): let the purchase through
       resolve(chrome.runtime.lastError || !response ? 'continue' : response.decision);
     });
   });
 }
 
+// Paying by PayPal or a pay-later company often takes two final buttons: the shop's, then theirs.
+// If you just held to pay about this much, don't ask or count it again. Plans can add interest.
+const SAME_PURCHASE_MS = 15 * 60 * 1000;
+async function alreadyHeld(usd, adapter) {
+  if (!adapter || !adapter.hosted) return false;
+  const { lastHeld } = await chrome.storage.local.get('lastHeld');
+  if (!lastHeld || Date.now() - lastHeld.t > SAME_PURCHASE_MS) return false;
+  const ratio = usd / lastHeld.usd;
+  return adapter.later ? ratio > 0.9 && ratio < 1.4 : ratio > 0.97 && ratio < 1.03;
+}
+
 // Shows the popup (one at a time) and resolves to 'continue' or 'cancel'.
 // customCtx is set by callers with their own wording and bookkeeping: no grace period, and
 // they record the spend themselves.
-async function gate(usd, customCtx) {
+async function gate(usd, customCtx, purchase) {
   await settingsReady;
   if (testMode && usd < minAmount) {
     toast(`Test mode: ${formatUsd(usd)} is under your ${formatUsd0(minAmount)} minimum, so no popup. Payment blocked.`);
@@ -295,7 +311,8 @@ async function gate(usd, customCtx) {
   if (showing) return showing;
   showing = (async () => {
     try {
-      const decision = await showSomewhere(usd, customCtx);
+      if (!customCtx && !testMode && await alreadyHeld(usd, ocAdapter())) return 'continue';
+      const decision = await showSomewhere(usd, customCtx, purchase);
       if (decision !== 'continue') return decision;
       if (testMode) {
         toast('Test mode: that would have gone through. Nothing was bought.');
@@ -304,6 +321,7 @@ async function gate(usd, customCtx) {
       if (!customCtx) {
         graceUntil = Date.now() + GRACE_MS;
         recordSpend(usd);
+        chrome.storage.local.set({ lastHeld: { t: Date.now(), usd } });
       }
       return decision;
     } catch (e) {
@@ -322,7 +340,7 @@ if (IS_TOP) {
     if (!message) return false;
     if (message.type === 'oc-show-top') {
       loadPopupData()
-        .then((data) => showPopup(message.usd, data, purchaseCtx(message.usd, message.site)))
+        .then((data) => showPopup(message.purchase.usd, data, purchaseCtx(message.purchase)))
         .then((decision) => sendResponse({ decision }), () => sendResponse({ decision: 'continue' }));
       return true;
     }
@@ -336,12 +354,13 @@ window.addEventListener('message', async (event) => {
   if (event.source !== window || !event.data || event.data.type !== 'OPP_COST_REQUEST') return;
   const { id, amount, currency } = event.data;
   if (typeof id !== 'string') return;
-  // Only US dollars for now; other currencies pass through untouched
+  // Currencies without a built-in rate pass through untouched
+  const usd = ocToUsd(amount, currency);
   let decision = 'continue';
   await settingsReady;
-  if (currency === 'USD' && amount > 0) decision = await gate(amount);
+  if (usd) decision = await gate(usd, null, { amount, currency, usd });
   else if (testMode) {
-    toast(`Test mode: a ${currency} payment sheet was detected. Only US dollars are supported, so no popup. Payment blocked.`);
+    toast(`Test mode: a ${currency} payment sheet was detected. That currency isn't supported, so no popup. Payment blocked.`);
     decision = 'cancel';
   }
   window.postMessage({ type: 'OPP_COST_DECISION', id, decision }, '*');
@@ -358,19 +377,21 @@ window.addEventListener('click', (event) => {
   } catch (e) {
     return;
   }
-  if (testMode && (!total || total < minAmount)) {
+  if (testMode && (!total || total.usd < minAmount)) {
     // Test mode never lets a recognized pay button through, and says why no popup would show
     event.preventDefault();
     event.stopImmediatePropagation();
     toast(total
-      ? `Test mode: total ${formatUsd(total)} is under your ${formatUsd0(minAmount)} minimum, so no popup. Click blocked.`
-      : 'Test mode: pay button recognized, but no dollar total found, so no popup would show. Click blocked.');
+      ? `Test mode: total ${ocFormatMoney(total.amount, total.currency)} is under your ${formatUsd0(minAmount)} minimum, so no popup. Click blocked.`
+      : 'Test mode: pay button recognized, but no total found, so no popup would show. Click blocked.');
     return;
   }
-  if (!total || !shouldAsk(total)) return;
+  if (!total || !shouldAsk(total.usd)) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  gate(total).then((decision) => {
+  const adapter = ocAdapter();
+  const later = adapter && adapter.later ? adapter.name : null;
+  gate(total.usd, null, { amount: total.amount, currency: total.currency, usd: total.usd, later }).then((decision) => {
     if (decision !== 'continue' || !button.isConnected) return;
     button.click(); // replay the click the site never saw
   });
@@ -444,8 +465,8 @@ function scanForTestBadge() {
     const label = ocText(button).slice(0, 40) || 'pay button';
     lines = `Pay button: "${label}" (outlined)\n`;
     if (!total) lines += 'Total: not found. No popup would show.\n';
-    else if (total < minAmount) lines += `Total: ${formatUsd(total)}, under your ${formatUsd0(minAmount)} minimum. No popup would show.\n`;
-    else lines += `Total: ${formatUsd(total)}. The popup will show.\n`;
+    else if (total.usd < minAmount) lines += `Total: ${ocFormatMoney(total.amount, total.currency)}, under your ${formatUsd0(minAmount)} minimum. No popup would show.\n`;
+    else lines += `Total: ${ocFormatMoney(total.amount, total.currency)}. The popup will show.\n`;
     lines += 'Clicking it is safe: nothing will be bought.';
   }
   badgeText.textContent = lines;

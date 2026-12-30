@@ -10,13 +10,15 @@ Right before you spend, see what else that money buys.
 
 When you press the final pay button on a checkout, a popup puts the amount beside something you can picture: $1,500, or 5 nights in a London hotel. Which would you rather have? You can keep your money, or press and hold to go ahead.
 
-- Works on Amazon, Shopify, Stripe and PayPal checkouts, Apple Pay and Google Pay, and many other stores, bookings, tickets, food orders, subscriptions and donations that show a US dollar total
+- Works on Amazon, Shopify, Stripe and PayPal checkouts, Apple Pay and Google Pay, and many other stores, bookings, tickets, food orders, subscriptions and donations that show a total
+- Works on Klarna, Affirm, Afterpay, Zip and Sezzle pages, and shows the whole cost instead of one installment
+- Reads 30 currencies, including US, Canadian and Australian dollars, pounds, euros and yen
 - More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off or set your own prices
 - Set the smallest amount you want to be asked about
 - Shows what you've gone ahead with in the last 30 days
 - Your amounts and settings stay in your browser. No account, no ads
 
-US dollars only. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough estimates. Not affiliated with any store, payment service or charity named here.
+Works best on sites in English. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough US estimates, and other currencies are converted at approximate rates. Not affiliated with any store, payment service or charity named here.
 
 **Category:** Tools
 **Language:** English

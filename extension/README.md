@@ -14,6 +14,9 @@ transactions and ordinary online purchases.
 3. **Checkout buttons** (`detect.js`): the final pay button on Amazon, Shopify, Stripe and PayPal
    checkouts, plus a generic detector (a button like "Place order for $49.99" or "Complete booking" on a payment
    page with a dollar total). Vaguer wording such as "Book now" counts only when a card form is on the page.
+4. **Pay-later pages** (`detect.js`): the final button on Klarna, Affirm, Afterpay, Clearpay, Zip and Sezzle. The
+   amount is the whole plan ("4 payments of $25" is $100). If you just held to pay for the same purchase
+   at the shop, it doesn't ask or count it again.
 
 A checkout inside a small embedded frame asks the top page to show the popup (`background.js` relays).
 It fails open: no button, no dollar total, or any error lets the spend through.
@@ -34,17 +37,19 @@ amount through GiveDirectly, which also calls off the purchase. Giving prices ar
 ## Settings (toolbar icon)
 
 - On/off switch. The extension stays off until you agree on the page that opens after install
-- Minimum amount to ask about (default $20; applies to ETH too)
+- Minimum amount to ask about, in US dollars (default $20; applies to ETH too)
 - Test mode: a badge shows which pay button and total it sees, and a recognized pay button or
   transaction never goes through
 - Which comparison items to use, and their prices
 
 ## Limits
 
-- US dollars only for card purchases; other currencies, including other countries' dollars, pass through.
+- Knows 30 currencies, converted with European Central Bank rates built into `money.js` (December 29, 2026;
+  refresh them with each release). Purchases in any other currency pass through.
+- Pay buttons are recognized by their English wording, except where a shop's button is known by its code.
 - Can't see purchases in phone apps or auto-renewing subscriptions.
 - The 30-day total counts ETH the wallet accepted and purchases you held to pay, not confirmed charges.
-- PayPal's live checkout and real MetaMask are not yet verified.
+- PayPal's live checkout, the pay-later pages and real MetaMask are not yet verified.
 
 ## Install
 

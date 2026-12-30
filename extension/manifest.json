@@ -37,6 +37,7 @@
       ],
       "js": [
         "items.js",
+        "money.js",
         "detect.js",
         "content.js",
         "eth.js"

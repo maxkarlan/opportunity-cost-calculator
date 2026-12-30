@@ -1,23 +1,6 @@
 // Finds "this click completes a purchase" and "how much is it" on ordinary checkout pages.
 // Site adapters come first (known buttons and totals); the generic detector covers everything else.
-// Everything here fails open: if we can't find a button or a dollar total, the purchase goes through untouched.
-
-// Other countries' dollars must not read as US dollars: "CA$240", "CAD $240", "$240.00 CAD".
-const OC_FOREIGN_CODES = '(?:CAD|AUD|NZD|HKD|SGD|TWD|MXN|BRL|ARS|CLP|COP|JMD|TTD|BBD|BZD|FJD)';
-const OC_MONEY = new RegExp(
-  `(?<!\\b(?:CA|C|CDN|AU|A|NZ|HK|SG|S|NT|MX|R|AR|CLP|COP|J|TT|BZ|FJ))(?<!\\b${OC_FOREIGN_CODES}\\s?)(?:US\\s*)?` +
-  `\\$\\s?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)(?![.,]?\\d)(?!\\s*${OC_FOREIGN_CODES}\\b)`
-);
-const OC_FOREIGN_NEAR = new RegExp(`\\b${OC_FOREIGN_CODES}\\b`);
-// Shops on these domains write their own dollars as a plain "$"
-const OC_FOREIGN_HOST = /\.(ca|com\.au|co\.nz|com\.hk|sg|com\.sg|com\.tw|com\.mx|com\.br|com\.ar|cl|com\.co)$/;
-
-function ocParseUsd(text) {
-  const m = OC_MONEY.exec(text || '');
-  if (!m) return null;
-  const n = parseFloat(m[1].replace(/,/g, ''));
-  return n > 0 && n < 10000000 ? n : null;
-}
+// Everything here fails open: if we can't find a button or a total, the purchase goes through untouched.
 
 function ocText(el) {
   return ((el && (el.innerText || el.textContent || el.value || el.getAttribute('aria-label'))) || '').replace(/\s+/g, ' ').trim();
@@ -37,7 +20,24 @@ const OC_PAY_TEXT = /^(place (your |my )?order( (and|&) pay)?|pay( now| securely
 const OC_MAYBE_PAY_TEXT = /^(buy( now| tickets?)?|book( now| it| (my |your )?(flight|trip|stay|room))?|reserve( now)?|request to book|upgrade( now)?|join( now)?|confirm( plan| subscription)?|get tickets|submit)$/i;
 
 function ocPayWords(text) {
-  return text.replace(/[\s:•·|(–—-]*(\bfor\s+)?(US\s*)?\$\s?[\d,.]+\)?( USD)?( now)?$/i, '').trim();
+  const money = ocParseMoney(text);
+  if (!money || !/^( ?\))?( now)?$/i.test(text.slice(money.end))) return text;
+  return text.slice(0, money.start).replace(/[\s:•·|(–—-]*(\bfor)?[\s:•·|(–—-]*$/i, '');
+}
+
+// Matches a pay-later company's checkout pages, not its marketing or account pages, where people pay
+// off things they already bought.
+function ocLaterAdapter(name, host) {
+  return {
+    name,
+    hosted: true,
+    later: true,
+    match: (l) => host.test(l.hostname) && !/\/(account|orders|loans|dashboard|settings|help)\b/i.test(l.pathname)
+      && (/^(pay|payments?|checkout)[.-]/i.test(l.hostname) || /checkout|purchase|\/apps\/|\/pay(ments?)?\b/i.test(l.pathname)),
+    buttons: [],
+    buttonText: /^(?!.*\b(phone|email|code|identity|number|address|details|card|bank|password|later|info|over|months?|in \d+|in full)\b)(pay|confirm|place|complete|agree|accept|submit|buy|purchase|finish|authori[sz]e)\b/i,
+    totals: []
+  };
 }
 
 const OC_ADAPTERS = [
@@ -64,11 +64,19 @@ const OC_ADAPTERS = [
   },
   {
     name: 'PayPal',
+    hosted: true,
     match: (l) => /(^|\.)paypal\.com$/.test(l.hostname) && /checkoutnow|checkoutweb|\/pay\b|\/webapps\/hermes|\/checkout/.test(l.pathname),
     buttons: ['#payment-submit-btn', '[data-testid="submit-button-initial"]', '#confirmButtonTop'],
     buttonText: /^(pay now|complete purchase|continue to review order|agree (and|&) (pay|subscribe)|pay \$?[\d,.]+)$/i,
     totals: ['[data-testid="cart-total"]', '[data-testid="header-cart-total"]', '#cart-total']
-  }
+  },
+  // Pay-later companies' own pages, where you agree to the plan
+  ocLaterAdapter('Klarna', /(^|\.)klarna\.com$/),
+  ocLaterAdapter('Affirm', /(^|\.)affirm\.(com|ca)$/),
+  ocLaterAdapter('Afterpay', /(^|\.)afterpay\.com$/),
+  ocLaterAdapter('Clearpay', /(^|\.)clearpay\.(co\.uk|com)$/),
+  ocLaterAdapter('Zip', /(^|\.)(zip\.co|quadpay\.com)$/),
+  ocLaterAdapter('Sezzle', /(^|\.)sezzle\.com$/)
 ];
 
 function ocAdapter() {
@@ -93,6 +101,11 @@ function ocCheckoutContext() {
     || /checkout|payment|billing|place-?order|\/pay\b|\/order\b|\/buy\b|\/spc\b|\/book(ing)?s?\b|reservation|\/donate\b/i.test(location.pathname + location.search);
 }
 
+// "Confirm" on a pay-later page can also mean confirming a phone number or a texted code
+function ocSignInStep() {
+  return [...document.querySelectorAll('input[type="tel"], input[type="password"], input[type="email"], input[autocomplete="one-time-code"]')].some(ocVisible);
+}
+
 // Returns the purchase button for a click target, or null.
 function ocFindPurchaseButton(target) {
   const adapter = ocAdapter();
@@ -106,6 +119,7 @@ function ocFindPurchaseButton(target) {
   if (!el) return null;
   const text = ocText(el);
   if (!text || text.length > 48) return null;
+  if (adapter && adapter.later) return adapter.buttonText.test(text) && !ocSignInStep() ? el : null;
   if (adapter && adapter.buttonText.test(text)) return el;
   const words = ocPayWords(text);
   if (!words) return null;
@@ -121,32 +135,33 @@ const OC_TOTAL_LABELS = [
   /^total\b/i
 ];
 
+function ocWithoutMoney(text) {
+  const money = ocParseMoney(text);
+  return money ? text.slice(0, money.start) + text.slice(money.end) : text;
+}
+
 function ocLabelRank(text) {
   if (!text || text.length > 60 || /sub-?total|savings|saved|discount|items?\)? total|tax total|total (tax|savings|items)/i.test(text)) return -1;
-  const label = text.replace(OC_MONEY, '').replace(/[:\s]+$/, '').trim();
+  const label = ocWithoutMoney(text).replace(/[:\s]+$/, '').trim();
   if (label.length > 40) return -1;
   for (let i = 0; i < OC_TOTAL_LABELS.length; i++) if (OC_TOTAL_LABELS[i].test(label)) return i;
   return -1;
 }
 
-// Finds the order total in USD, or null.
+// Finds the order total as { amount, currency, usd }, or null.
 function ocFindTotal(button) {
-  if (OC_FOREIGN_HOST.test(location.hostname)) return null;
   const adapter = ocAdapter();
+  if (adapter && adapter.later) return ocLaterTotal();
   if (adapter) {
     for (const sel of adapter.totals) {
       for (const el of document.querySelectorAll(sel)) {
-        const n = ocVisible(el) ? ocParseUsd(ocText(el)) : null;
-        if (!n) continue;
-        // Shopify puts the currency code in its own element beside the amount
-        const row = ocText(el.parentElement);
-        if (row.length <= 160 && OC_FOREIGN_NEAR.test(row)) return null;
-        return n;
+        const money = ocVisible(el) ? ocMoneyIn(el, ocText(el)) : null;
+        if (money) return money;
       }
     }
   }
   // "Pay $49.99" on the button itself is the most direct statement of the charge
-  const onButton = ocParseUsd(ocText(button));
+  const onButton = ocParseMoney(ocText(button));
   if (onButton) return onButton;
 
   let best = null;
@@ -159,21 +174,43 @@ function ocFindTotal(button) {
     const rank = ocLabelRank(text);
     if (rank < 0 || !ocVisible(el)) continue;
     // The amount is in the label element itself, or in the smallest surrounding row
-    let amount = ocParseUsd(text);
+    let amount = ocMoneyIn(el, text);
     let node = el;
     for (let up = 0; !amount && up < 3 && node.parentElement; up++) {
       node = node.parentElement;
       const rowText = ocText(node);
       if (rowText.length > 160) break;
-      amount = ocParseUsd(rowText.slice(rowText.toLowerCase().lastIndexOf('total')));
+      amount = ocMoneyIn(node, rowText.slice(Math.max(0, rowText.toLowerCase().lastIndexOf('total'))));
     }
     if (!amount) continue;
     // Prefer the most specific label; among equals, the last one on the page (totals sit at the bottom)
     if (!best || rank <= best.rank) best = { rank, amount };
   }
   if (best) return best.amount;
-  // On a checkout we recognize, an unlabeled page still shows the charge: take the largest dollar amount
+  // On a checkout we recognize, an unlabeled page still shows the charge: take the largest amount
   return adapter ? ocLargestAmount() : null;
+}
+
+// On a pay-later page the amount that matters is everything you'll pay, not today's installment:
+// "4 payments of $25" is $100. Credit limits and offers don't count.
+const OC_PLAN = /(\d{1,2})\s*(?:x|×|(?:[a-z-]+\s){0,3}(?:payments?|instal?lments?))\s*(?:of\s*)?(?=\D{0,5}\d)/i;
+function ocLaterTotal() {
+  let max = null;
+  let seen = 0;
+  const consider = (money) => { if (money && (!max || money.usd > max.usd)) max = money; };
+  for (const el of document.querySelectorAll('span, div, td, th, dd, dt, p, strong, b, li, label, h1, h2, h3, h4')) {
+    if (++seen > 20000) break;
+    if (el.childElementCount > 3) continue;
+    const text = ocText(el);
+    if (!text || text.length > 120 || !ocVisible(el)) continue;
+    const around = el.parentElement ? ocText(el.parentElement) : '';
+    if (/limit|available|up to|spending power|credit line|\bsave|minimum/i.test(around.length <= 160 ? around : text)) continue;
+    const plan = OC_PLAN.exec(text);
+    const each = plan && ocMoneyIn(el, text.slice(plan.index + plan[0].length));
+    if (each) consider({ ...each, amount: each.amount * Number(plan[1]), usd: each.usd * Number(plan[1]) });
+    if (el.childElementCount === 0) consider(ocMoneyIn(el, text));
+  }
+  return max;
 }
 
 function ocLargestAmount() {
@@ -185,8 +222,8 @@ function ocLargestAmount() {
     const text = ocText(el);
     if (!text || text.length > 40 || !ocVisible(el)) continue;
     if (getComputedStyle(el).textDecorationLine.includes('line-through')) continue; // crossed-out old price
-    const n = ocParseUsd(text);
-    if (n && (!max || n > max)) max = n;
+    const money = ocMoneyIn(el, text);
+    if (money && (!max || money.usd > max.usd)) max = money;
   }
   return max;
 }
