@@ -13,19 +13,27 @@ const OC_SHOP_PATH = /\/(products?|collections|shop|store|cart|item|p|dp)\//i;
 const OC_DONATION_TITLE = /(?<!\p{L})(donat(e|ions?|ing)|donar|donaci[oó]n(es)?|faire un don|(votre|mon) don|spenden?|donazion[ei]|doar|doa[çc]([ãa]o|[õo]es)|doneren|doneer|donaties?)(?!\p{L})|寄付|寄附|募金/iu;
 
 function ocDonationWords(button) {
-  const text = ocText(button);
-  return text.length <= 80 && OC_DONATION_BUTTON.test(ocOtherWords(text));
+  const text = ocButtonText(button);
+  return text.length <= 80 && !OC_ORDER_WORDS.test(text) && OC_DONATION_BUTTON.test(ocOtherWords(text));
 }
 
-function ocDonationPage() {
+// "Place order" pays for goods, whatever a heading says about rounding up for charity
+const OC_ORDER_WORDS = /order|purchase|\bbuy|pedido|compra|command|achat|achet|bestell|kauf|ordin|acquist|encomenda|bestel|aankoop|kopen|注文|購入/i;
+
+function ocDonationPage(button) {
   if (OC_DONATION_HOST.test(location.hostname)) return true;
   const path = ocPath();
   if (OC_SHOP_PATH.test(path)) return false;
   if (OC_DONATION_PATH.test(path)) return true;
-  if (OC_DONATION_TITLE.test(document.title)) return true;
-  if ([...document.querySelectorAll('h1')].some((h) => OC_DONATION_TITLE.test(ocText(h)) && ocVisible(h))) return true;
+  const adapter = ocAdapter();
+  const shop = (adapter && /^(Amazon|Shopify)$/.test(adapter.name)) || (button && OC_ORDER_WORDS.test(ocText(button)));
+  if (!shop) {
+    if (OC_DONATION_TITLE.test(document.title)) return true;
+    const heading = [...document.querySelectorAll('h1')].find(ocVisible); // only the first: a "round up" box can have its own
+    if (heading && OC_DONATION_TITLE.test(ocText(heading))) return true;
+  }
   // A donation form embedded in another page, or a payment page it led to
-  try { return !!document.referrer && (window.top !== window || !!ocAdapter()) && ocDonationUrl(new URL(document.referrer)); } catch (e) { return false; }
+  try { return !!document.referrer && (window.top !== window || !!adapter) && ocDonationUrl(new URL(document.referrer)); } catch (e) { return false; }
 }
 
 function ocDonationUrl(url) {
@@ -34,5 +42,5 @@ function ocDonationUrl(url) {
 
 // button is null for browser payment sheets, which don't come from a button we saw
 function ocIsDonation(button) {
-  return (!!button && ocDonationWords(button)) || ocDonationPage();
+  return (!!button && ocDonationWords(button)) || ocDonationPage(button);
 }

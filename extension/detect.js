@@ -119,6 +119,13 @@ function ocSignInStep() {
   return [...document.querySelectorAll('input[type="tel"], input[type="password"], input[type="email"], input[autocomplete="one-time-code"]')].some(ocVisible);
 }
 
+// "Place order with $1 donation" and "Donate $1 and place order" are both "Place order", and $1 isn't the total
+function ocButtonText(el) {
+  return ocText(el)
+    .replace(/\s*(\+|\bwith\b|\band\b|&|\bincluding\b|\bplus\b)\s*((a|my|your|donate|add|round up)\s+)*[$€£]?[\d.,]*\s*(donation|donate|round[- ]up|to charity|for charity)( to charity)?$/i, '')
+    .replace(/^(donate|give|round up|add)\b.{0,24}?\s(and|&|\+)\s+(?=(place|complete|submit|confirm|pay|buy|check ?out)\b)/i, '');
+}
+
 // Returns the purchase button for a click target, or null.
 function ocFindPurchaseButton(target) {
   const adapter = ocAdapter();
@@ -130,7 +137,7 @@ function ocFindPurchaseButton(target) {
   }
   const el = ocClickable(target);
   if (!el) return null;
-  const text = ocText(el);
+  const text = ocButtonText(el);
   if (!text || text.length > 48) return null;
   if (adapter && adapter.later) {
     const final = adapter.buttonText.test(text) || (OC_LATER_WORDS.test(ocOtherWords(text)) && !OC_LATER_NOT_WORDS.test(text));
@@ -180,7 +187,7 @@ function ocFindTotal(button) {
     }
   }
   // "Pay $49.99" on the button itself is the most direct statement of the charge
-  const onButton = ocParseMoney(ocText(button));
+  const onButton = ocParseMoney(ocButtonText(button));
   if (onButton) return onButton;
 
   let best = null;

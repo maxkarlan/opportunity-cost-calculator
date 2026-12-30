@@ -305,7 +305,7 @@ async function alreadyHeld(usd, adapter) {
 // they record the spend themselves.
 async function gate(usd, customCtx, purchase) {
   await settingsReady;
-  if (isOn() && ocDonationPage()) {
+  if (isOn() && !(purchase && purchase.clicked) && ocDonationPage()) { // clicks were checked already
     if (testMode) toast(ocMsg('t_donation'));
     return testMode ? 'cancel' : 'continue';
   }
@@ -387,7 +387,8 @@ window.addEventListener('click', (event) => {
         event.stopImmediatePropagation();
         toast(ocMsg('t_donation'));
       } else if (!testMode) {
-        const given = button || ocDonationWords(giving) ? ocFindTotal(giving) : null;
+        // On a shop's page, "Donate" adds a dollar to an order. Only its own amount is the donation, never the order total.
+        const given = ocDonationPage(giving) ? (button || ocDonationWords(giving)) && ocFindTotal(giving) : ocParseMoney(ocText(giving));
         if (given) chrome.storage.local.set({ lastHeld: { t: Date.now(), usd: given.usd, donation: true } });
       }
       return;
@@ -411,7 +412,7 @@ window.addEventListener('click', (event) => {
   event.stopImmediatePropagation();
   const adapter = ocAdapter();
   const later = adapter && adapter.later ? adapter.name : null;
-  gate(total.usd, null, { amount: total.amount, currency: total.currency, usd: total.usd, later }).then((decision) => {
+  gate(total.usd, null, { amount: total.amount, currency: total.currency, usd: total.usd, later, clicked: true }).then((decision) => {
     if (decision !== 'continue' || !button.isConnected) return;
     button.click(); // replay the click the site never saw
   });
