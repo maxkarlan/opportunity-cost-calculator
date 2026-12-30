@@ -149,5 +149,38 @@ function ocMoneyIn(el, text) {
 function ocFormatMoney(amount, currency, whole) {
   const options = { style: 'currency', currency };
   if (whole || amount >= 100) options.maximumFractionDigits = 0;
-  return amount.toLocaleString(undefined, options);
+  return amount.toLocaleString(ocLocale, options);
+}
+
+// --- Your own currency: what settings, the minimum and the popup's "≈" line are shown in ---
+const OC_COUNTRY_CURRENCY = {
+  JP: 'JPY', CZ: 'CZK', DK: 'DKK', GB: 'GBP', HU: 'HUF', PL: 'PLN', RO: 'RON', SE: 'SEK', CH: 'CHF', LI: 'CHF', IS: 'ISK', NO: 'NOK', TR: 'TRY',
+  AU: 'AUD', BR: 'BRL', CA: 'CAD', CN: 'CNY', HK: 'HKD', ID: 'IDR', IL: 'ILS', IN: 'INR', KR: 'KRW', MX: 'MXN', MY: 'MYR', NZ: 'NZD', PH: 'PHP',
+  SG: 'SGD', TH: 'THB', ZA: 'ZAR'
+};
+for (const country of 'AT BE BG CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ')) OC_COUNTRY_CURRENCY[country] = 'EUR';
+
+// By the browser's language and country; US dollars where there is no rate
+const OC_AUTO_CURRENCY = (() => {
+  try { return OC_COUNTRY_CURRENCY[new Intl.Locale(navigator.language).maximize().region] || 'USD'; } catch (e) { return 'USD'; }
+})();
+let ocCurrency = OC_AUTO_CURRENCY;
+const ocUseCurrency = (picked) => { ocCurrency = OC_PER_EUR[picked] ? picked : OC_AUTO_CURRENCY; };
+const ocCurrencyReady = chrome.storage.local.get('currency').then(({ currency }) => ocUseCurrency(currency), () => {});
+chrome.storage.onChanged.addListener((changes) => { if (changes.currency) ocUseCurrency(changes.currency.newValue); });
+
+const ocFromUsd = (usd) => usd * OC_PER_EUR[ocCurrency] / OC_PER_EUR.USD;
+const ocShowUsd = (usd, whole) => ocFormatMoney(ocFromUsd(usd), ocCurrency, whole);
+
+// A typed price is kept in the currency it was typed in, so it always reads back the same. Without a currency it's in
+// US dollars. In another currency than yours it's converted and rounded, since comparison prices are ballparks.
+function ocOwnPrice(price, currency) {
+  if ((currency || 'USD') === ocCurrency || !(price > 0)) return price;
+  return Number(ocFromUsd(ocToUsd(price, currency || 'USD')).toPrecision(2));
+}
+
+// The smallest purchase to ask about, in your currency: what you typed, or about 20 US dollars as a round number
+function ocMinimum({ minAmount, minCurrency }) {
+  if (typeof minAmount === 'number' && minAmount >= 0) return ocOwnPrice(minAmount, minCurrency);
+  return ocCurrency === 'USD' ? 20 : Number(ocFromUsd(20).toPrecision(1));
 }

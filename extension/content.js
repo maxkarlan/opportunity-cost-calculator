@@ -4,9 +4,8 @@
 // Comparison items and picking logic live in items.js. Everything fails open.
 const HOLD_MS = 1400;          // how long "Hold to pay" must be held
 const GRACE_MS = 10000;        // after you hold to pay, don't ask again for the same purchase
-const DEFAULT_MIN_AMOUNT = 20; // purchases under this (USD) are never interrupted
 
-let minAmount = DEFAULT_MIN_AMOUNT;
+let minAmount = 20;             // purchases under this (USD) are never interrupted
 let enabled = true;             // the on/off switch in the toolbar popup
 let consented = false;          // set on the first-run page; nothing runs before that
 let graceUntil = 0;
@@ -16,19 +15,21 @@ let testMode = false;   // test mode is running (needs the extension to be on)
 const HERE = location.hostname.replace(/^www\./, '');
 const IS_TOP = window.top === window;
 
+function applyMinimum(s) { minAmount = ocToUsd(ocMinimum(s), ocCurrency) || 0; }
 function applySettings(s) {
   if (!s) return;
-  if (typeof s.minAmount === 'number' && s.minAmount >= 0) minAmount = s.minAmount;
+  applyMinimum(s);
   if (typeof s.enabled === 'boolean') enabled = s.enabled;
   consented = s.consented === true;
   setTestMode(s.testMode === true);
 }
-const settingsReady = new Promise((resolve) => {
-  chrome.storage.local.get(['minAmount', 'enabled', 'testMode', 'consented'], (s) => { applySettings(s); resolve(); });
-});
+const settingsReady = Promise.all([
+  chrome.storage.local.get(['minAmount', 'minCurrency', 'enabled', 'testMode', 'consented']), ocReady, ocCurrencyReady
+]).then(([s]) => applySettings(s), () => {});
 function isOn() { return consented && enabled; }
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.minAmount) minAmount = typeof changes.minAmount.newValue === 'number' ? changes.minAmount.newValue : DEFAULT_MIN_AMOUNT;
+  if (changes.minAmount || changes.minCurrency || changes.currency) chrome.storage.local.get(['minAmount', 'minCurrency']).then(applyMinimum);
+  if (changes.languageText && badgeHost) { badgeHost.remove(); badgeHost = null; } // redrawn in the new language
   if (changes.enabled) enabled = changes.enabled.newValue !== false;
   if (changes.consented) consented = changes.consented.newValue === true;
   if (changes.testMode) testWanted = changes.testMode.newValue === true;
@@ -43,16 +44,12 @@ function loadPopupData() {
   });
 }
 
-function formatUsd(n) {
-  return n.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
-}
-
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function formatUsd0(n) {
-  return n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  return n.toLocaleString(ocLocale, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 }
 
 // ctx: { spendLabel, amount, sendLabel, keepLabel, credit } describes what is being spent and how the buttons read
@@ -69,7 +66,8 @@ function showPopup(usd, { items, recent }, ctx) {
     const otherSize = width > 52 ? 22 : width > 32 ? 27 : 34;
     // On a giving popup, offer to give the same amount instead (whole dollars)
     const donateAmount = Math.max(1, Math.round(usd));
-    const donateText = formatUsd0(donateAmount).replace(/^\$/, ctx.currency && ctx.currency !== 'USD' ? 'US$$' : '$$');
+    const donateText = formatUsd0(donateAmount).replace(/^\$/, [ocCurrency, ctx.currency || 'USD'].some((c) => c !== 'USD') ? 'US$$' : '$$');
+    const inYours = ctx.currency && ctx.currency !== ocCurrency ? `≈ ${ocShowUsd(usd)}` : ''; // a shop in another currency than yours
     const charity = isGiving && eggCharity(best.item, donateAmount);
 
     const host = document.createElement('div');
@@ -115,6 +113,7 @@ function showPopup(usd, { items, recent }, ctx) {
         .other .label { color: var(--go); }
         .big { margin: 0 0 20px; font-size: 34px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em;
           overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .big + .label { margin: -14px 0 20px; }
         .other .big { font-size: var(--size); }
         .choice button { width: 100%; margin-top: auto; flex: none; }
         /* Holding "pay" makes the other choice fade away while its count drops */
@@ -162,7 +161,7 @@ function showPopup(usd, { items, recent }, ctx) {
         </header>
         <div class="choices">
           <div class="choice order">
-            <div id="order"><p class="label">${escapeHtml(ctx.spendLabel)}</p><p class="big">${escapeHtml(ctx.amount)}</p></div>
+            <div id="order"><p class="label">${escapeHtml(ctx.spendLabel)}</p><p class="big">${escapeHtml(ctx.amount)}</p>${inYours ? `<p class="label">${escapeHtml(inYours)}</p>` : ''}</div>
             <button class="send" aria-label="${escapeHtml(ctx.sendLabel)}"><span>${escapeHtml(ctx.sendLabel)}</span><span class="fill" aria-hidden="true">${escapeHtml(ctx.sendLabel)}</span></button>
           </div>
           <div class="choice other" style="--size: ${otherSize}px">
@@ -251,10 +250,6 @@ function showPopup(usd, { items, recent }, ctx) {
   });
 }
 
-function usdText(usd) {
-  return usd >= 100 ? formatUsd0(usd) : formatUsd(usd);
-}
-
 // purchase: { amount, currency, usd, site, later }. later is the pay-later company's name, on its own pages.
 function purchaseCtx({ amount, currency, site, later }) {
   return {
@@ -304,7 +299,7 @@ async function gate(usd, customCtx, purchase) {
     return testMode ? 'cancel' : 'continue';
   }
   if (testMode && usd < minAmount) {
-    toast(ocMsg('t_under', formatUsd(usd), formatUsd0(minAmount)));
+    toast(ocMsg('t_under', ocShowUsd(usd), ocShowUsd(minAmount, true)));
     return 'cancel';
   }
   if (customCtx ? !(isOn() && usd >= minAmount) : !shouldAsk(usd)) return 'continue';
@@ -396,7 +391,7 @@ window.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
     toast(total
-      ? ocMsg('t_under', ocFormatMoney(total.amount, total.currency), formatUsd0(minAmount))
+      ? ocMsg('t_under', ocFormatMoney(total.amount, total.currency), ocShowUsd(minAmount, true))
       : ocMsg('t_nototal'));
     return;
   }
@@ -479,7 +474,7 @@ function scanForTestBadge() {
     lines = `${ocMsg('b_button', label)}\n`;
     if (ocIsDonation(button)) lines += ocMsg('b_donation');
     else if (!total) lines += ocMsg('b_nototal');
-    else if (total.usd < minAmount) lines += ocMsg('b_under', ocFormatMoney(total.amount, total.currency), formatUsd0(minAmount));
+    else if (total.usd < minAmount) lines += ocMsg('b_under', ocFormatMoney(total.amount, total.currency), ocShowUsd(minAmount, true));
     else lines += ocMsg('b_ok', ocFormatMoney(total.amount, total.currency));
     lines += `\n${ocMsg('b_safe')}`;
   }

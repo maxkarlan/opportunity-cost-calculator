@@ -1,12 +1,17 @@
 // Background service worker: first-run page, and the relay between frames.
 importScripts('eth-background.js'); // eth-only
 
+importScripts('i18n.js');
+
 // Nothing runs until you agree on the first-run page. People updating from a version
 // without that page see it once too.
 chrome.runtime.onInstalled.addListener(async () => {
   const { consented } = await chrome.storage.local.get('consented');
   // Earlier versions kept a list of what you spent. Nothing uses it any more, so delete it.
   await chrome.storage.local.remove(['spendLog', 'sentLog']);
+  // The saved copy of a picked language may be from the previous version
+  await ocReady;
+  if (ocLanguage) await ocPickLanguage(ocLanguage);
   if (consented !== true) chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
 });
 

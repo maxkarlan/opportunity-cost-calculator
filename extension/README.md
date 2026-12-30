@@ -44,15 +44,18 @@ the amount in where a form can't read it from the link.
 
 ## Languages
 
-The popup, settings and first-run page follow the browser's language: English, Spanish, French, German,
+The popup, settings and first-run page follow the browser's language, or the one picked in settings: English, Spanish, French, German,
 Italian, Brazilian Portuguese, Dutch and Japanese, with English for the rest. To add one, copy
-`_locales/es` and translate it; comparisons are written "one|many", with `#` where the number goes if it
+`_locales/es`, translate it and list it in `OC_LANGUAGES` (`i18n.js`); comparisons are written "one|many", with `#` where the number goes if it
 doesn't come first. The ETH parts are in English only.
 
 ## Settings (toolbar icon)
 
 - On/off switch. The extension stays off until you agree on the page that opens after install
-- Minimum amount to ask about, in US dollars (default $20; applies to ETH too)
+- Minimum amount to ask about, in your currency (default about $20; applies to ETH too)
+- Currency: what the minimum and prices are shown in. A shop in another currency gets a line with the amount in yours.
+  Goes by the browser's country unless you pick one
+- Language: the browser's unless you pick one
 - Philanthropy mode: partial (the default) shows giving about half the time, full shows only giving, none leaves it out. If every
   giving item is turned off, full falls back to the everyday ones
 - Test mode: a badge shows which pay button and total it sees, and a recognized pay button or

@@ -44,6 +44,7 @@
       font-variant-numeric: tabular-nums; cursor: text; }
     .price input { field-sizing: content; min-width: 7px; max-width: 84px; height: 25px; padding: 0 0 0 1px; border: 0; background: none;
       color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; text-align: right; outline: none; }
+    .price.after input { padding: 0 3px 0 0; }
     .item.off .price input { color: var(--faint); }
     select { height: 25px; max-width: 170px; padding: 0 3px; border: 0; border-radius: 7px; background: var(--field); color: var(--fg); font: inherit; cursor: pointer; }
     option { background: var(--card); }
@@ -80,8 +81,10 @@
   <p class="sub" data-i18n="p_sub">Before you pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
   <p class="sub" id="setup" hidden><span data-i18n="p_off">It's off for now.</span> <button id="open-setup" data-i18n="p_setup">Finish setup</button></p>
   <div class="card">
-    <label class="item"><span class="name" data-i18n="p_min">Ask when over (US dollars)</span><span class="price">$<input id="min" type="text" inputmode="decimal"></span></label>
+    <label class="item"><span class="name" data-i18n="p_min">Ask when over</span><span class="price">$<input id="min" type="text" inputmode="decimal"></span></label>
     <label class="item"><span class="name" data-i18n="p_mode">Philanthropy mode</span><select id="mode"><option value="none" data-i18n="p_none">None (never)</option><option value="partial" data-i18n="p_partial">Partial (1 in 2)</option><option value="full" data-i18n="p_full">Full (always)</option></select></label>
+    <label class="item"><span class="name" data-i18n="p_currency">Currency</span><select id="currency"></select></label>
+    <label class="item"><span class="name" data-i18n="p_language">Language</span><select id="language"></select></label>
     <label class="item"><span class="name" data-i18n="p_test">Test mode: show what it sees, buy nothing</span><input type="checkbox" class="switch" id="test"></label>
   </div>
   <div id="items"></div>
@@ -92,6 +95,7 @@
   <!-- eth-only --><p class="credit">ETH price <a href="https://www.coingecko.com" target="_blank" rel="noopener">powered by CoinGecko</a></p><!-- /eth-only -->
   <script src="i18n.js"></script>
   <script src="items.js"></script>
+  <script src="money.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

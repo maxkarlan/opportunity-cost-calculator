@@ -6,7 +6,7 @@
 // evaluators and water charities. Every price is editable in the toolbar popup.
 // Names are in _locales/ (c_give, c_food, ...), as are translations of the items (i_egg, i_coffee, ...)
 const EGG_CATEGORIES = [
-  { id: 'mine' }, // added by the user in settings, saved as customItems: [{ id, one, many, price }]
+  { id: 'mine' }, // added by the user in settings, saved as customItems: [{ id, one, many, price, currency }]
   { id: 'give' },
   { id: 'food' },
   { id: 'fun' },
@@ -115,7 +115,11 @@ function eggAllItems(custom) {
   return [...(custom || []).map((i) => ({ ...i, cat: 'mine' })), ...EGG_DEFAULT_ITEMS];
 }
 
-// Merge user overrides ({ [id]: { price, enabled } }) into the default list.
+function eggUsd({ price, currency }) {
+  return currency && currency !== 'USD' ? ocToUsd(price, currency) || price : price;
+}
+
+// Merge user overrides ({ [id]: { price, currency, enabled } }) into the default list. Prices come out in US dollars.
 // Philanthropy mode: 'full' keeps only giving and 'none' leaves it out, unless that would leave nothing; anything
 // else is partial, the usual mix.
 function eggResolveItems(overrides, givingMode, custom) {
@@ -124,7 +128,7 @@ function eggResolveItems(overrides, givingMode, custom) {
     const o = overrides[item.id] || {};
     return {
       ...item,
-      price: o.price > 0 ? o.price : item.price,
+      price: o.price > 0 ? eggUsd(o) : eggUsd(item),
       enabled: o.enabled !== false
     };
   }).filter((i) => i.enabled);
@@ -215,7 +219,7 @@ function eggFormatCount(count) {
     if (half === 0) return '<1';
     return half % 1 === 0 ? String(half) : `${Math.floor(half) || ''}½`;
   }
-  return Math.round(count).toLocaleString();
+  return Math.round(count).toLocaleString(ocLocale);
 }
 
 // "nights in a London hotel" with its number in front, or wherever the language puts it: translations

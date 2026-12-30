@@ -14,6 +14,7 @@ When you press the final pay button on a checkout, a popup puts the amount besid
 - Stays out of the way when you're donating
 - Works on Klarna, Affirm, Afterpay, Zip and Sezzle pages, and shows the whole cost instead of one installment
 - Reads 30 currencies, including US, Canadian and Australian dollars, pounds, euros and yen
+- Pick your own language and currency, or let it follow your browser
 - More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off, set your own prices, or add your own
 - Philanthropy mode: mix in what your money could do for others about half the time, see it every time, or turn it off. Each of these links to a charity's own donation page: GiveWell's top charities, Evidence Action or Innovations for Poverty Action
 - Set the smallest amount you want to be asked about

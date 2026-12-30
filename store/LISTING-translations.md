@@ -12,6 +12,7 @@ Cuando pulsas el botón final de pago, un aviso pone el importe junto a algo que
 - No aparece cuando haces una donación
 - Funciona en páginas de Klarna, Affirm, Afterpay, Zip y Sezzle, y muestra el coste completo en vez de una cuota
 - Reconoce 30 monedas
+- Elige tu idioma y tu moneda, o deja que siga los de tu navegador
 - Más de 50 comparaciones. Desactiva las que quieras, pon tus propios precios o añade las tuyas
 - Modo filantropía: ve lo que tu dinero podría hacer por otros 1 de cada 2 veces, siempre o nunca
 - Elige a partir de qué importe quieres que te avise
@@ -29,6 +30,7 @@ Quand vous cliquez sur le dernier bouton de paiement, une fenêtre place le mont
 - N'apparaît pas quand vous faites un don
 - Fonctionne sur les pages de Klarna, Affirm, Afterpay, Zip et Sezzle, et montre le coût total au lieu d'une seule échéance
 - Reconnaît 30 devises
+- Choisissez votre langue et votre devise, ou laissez l'extension suivre votre navigateur
 - Plus de 50 comparaisons. Désactivez celles que vous voulez, fixez vos propres prix ou ajoutez les vôtres
 - Mode philanthropie : voyez ce que votre argent pourrait faire pour d'autres 1 fois sur 2, à chaque fois ou jamais
 - Choisissez à partir de quel montant être interrogé
@@ -46,6 +48,7 @@ Wenn du auf den letzten Bezahlknopf drückst, stellt ein Fenster den Betrag nebe
 - Erscheint nicht, wenn du spendest
 - Funktioniert auf Seiten von Klarna, Affirm, Afterpay, Zip und Sezzle und zeigt die Gesamtkosten statt einer einzelnen Rate
 - Erkennt 30 Währungen
+- Wähle Sprache und Währung selbst oder übernimm sie vom Browser
 - Über 50 Vergleiche. Schalte einzelne aus, lege eigene Preise fest oder füge eigene hinzu
 - Spendenmodus: Sieh etwa jedes zweite Mal, was dein Geld für andere bewirken könnte, jedes Mal oder nie
 - Bestimme, ab welchem Betrag nachgefragt wird
@@ -63,6 +66,7 @@ Quando premi l'ultimo pulsante per pagare, un avviso mette l'importo accanto a q
 - Non compare quando fai una donazione
 - Funziona sulle pagine di Klarna, Affirm, Afterpay, Zip e Sezzle, e mostra il costo intero invece di una sola rata
 - Riconosce 30 valute
+- Scegli lingua e valuta, o lascia che seguano il browser
 - Più di 50 confronti. Disattiva quelli che vuoi, imposta i tuoi prezzi o aggiungi i tuoi
 - Modalità filantropia: vedi cosa potrebbero fare i tuoi soldi per gli altri 1 volta su 2, sempre o mai
 - Scegli da quale importo ricevere l'avviso
@@ -80,6 +84,7 @@ Quando você clica no botão final de pagamento, um aviso coloca o valor ao lado
 - Não aparece quando você faz uma doação
 - Funciona nas páginas da Klarna, Affirm, Afterpay, Zip e Sezzle, e mostra o custo total em vez de uma parcela
 - Reconhece 30 moedas
+- Escolha seu idioma e sua moeda, ou deixe seguir o navegador
 - Mais de 50 comparações. Desative as que quiser, defina seus próprios preços ou adicione as suas
 - Modo filantropia: veja o que seu dinheiro poderia fazer por outras pessoas 1 em cada 2 vezes, sempre ou nunca
 - Escolha a partir de que valor quer ser avisado
@@ -97,6 +102,7 @@ Als je op de laatste betaalknop klikt, zet een venster het bedrag naast iets wat
 - Verschijnt niet als je doneert
 - Werkt op pagina's van Klarna, Affirm, Afterpay, Zip en Sezzle, en toont de volledige kosten in plaats van één termijn
 - Herkent 30 valuta's
+- Kies zelf je taal en valuta, of laat ze je browser volgen
 - Meer dan 50 vergelijkingen. Zet ze uit, vul je eigen prijzen in of voeg je eigen vergelijkingen toe
 - Filantropiemodus: zie ongeveer 1 op de 2 keer wat je geld voor anderen kan doen, altijd of nooit
 - Kies vanaf welk bedrag je een vraag krijgt
@@ -114,6 +120,7 @@ Sommige betaalpagina's worden niet herkend, en daar gaat alles gewoon door. De v
 - 寄付のときは表示されません
 - Klarna、Affirm、Afterpay、Zip、Sezzle のページでは、1回分ではなく支払い総額を表示
 - 30の通貨に対応
+- 言語と通貨を選べます(初期設定はブラウザに合わせます)
 - 50種類以上の比較。不要なものはオフにでき、価格の変更や自分の項目の追加もできます
 - 寄付モード: そのお金が誰かのためにできることを、2回に1回、毎回表示、または非表示
 - 表示する最低金額を設定できます

@@ -1,12 +1,12 @@
 // Toolbar popup: edit which comparison items are used and their prices.
-ocTranslatePage();
+ocTranslatePage(); // in the browser's language right away; again below if another one was picked
 const list = document.getElementById('items');
 const statusEl = document.getElementById('status');
 
-const fmt = (v) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
-// Reads "1,200.50" or "1.200,50", whichever way the browser's language writes numbers
+const fmt = (v) => v.toLocaleString(ocLocale, { maximumFractionDigits: 2 });
+// Reads "1,200.50" or "1.200,50", whichever way the language writes numbers
 function readNumber(text) {
-  const decimal = (1.5).toLocaleString().replace(/\d/g, '') || '.';
+  const decimal = (1.5).toLocaleString(ocLocale).replace(/\d/g, '') || '.';
   let s = text.replace(/[^\d.,]/g, '');
   const other = decimal === ',' ? '.' : ',';
   // A lone "0.5" typed where the decimal mark is a comma still means a half
@@ -40,7 +40,7 @@ function render(overrides, custom) {
   list.textContent = '';
   const all = eggAllItems(custom);
   for (const { id: cat } of EGG_CATEGORIES) {
-    const items = all.filter((i) => i.cat === cat).sort((a, b) => a.price - b.price);
+    const items = all.filter((i) => i.cat === cat).sort((a, b) => eggUsd(a) - eggUsd(b));
     const { card, count } = categoryCard(cat);
     const showCount = () => {
       const boxes = [...card.querySelectorAll('.item input[type=checkbox]')];
@@ -71,23 +71,32 @@ function itemRow(item, o, onToggle) {
   name.className = 'name';
   name.textContent = eggName(item);
 
-  const price = document.createElement('span');
-  price.className = 'price';
   const input = document.createElement('input');
   input.type = 'text';
   input.inputMode = 'decimal';
-  input.value = fmt(o.price > 0 ? o.price : item.price);
-  input.setAttribute('aria-label', ocMsg('p_priceof', eggName(item)));
+  const now = o.price > 0 ? o : item;
+  input.value = fmt(ocOwnPrice(now.price, now.currency));
+  input.setAttribute('aria-label', ocMsg('p_priceof', ocCurrency, eggName(item)));
   input.addEventListener('change', () => {
     const v = readNumber(input.value);
-    if (v > 0) { input.value = fmt(v); save(item.id, { price: v }); }
-    else { input.value = fmt(item.price); flash(ocMsg('p_badprice')); }
+    if (v > 0) { input.value = fmt(v); save(item.id, { price: v, currency: ocCurrency }); }
+    else { input.value = fmt(ocOwnPrice(item.price, item.currency)); flash(ocMsg('p_badprice')); }
   });
-  price.append('$', input);
-
-  row.append(cb, name, price);
+  row.append(cb, name, priceField(input));
   if (item.cat === 'mine') row.append(removeButton(item));
   return row;
+}
+
+const currencySign = () => (0).toLocaleString(ocLocale, { style: 'currency', currency: ocCurrency, maximumFractionDigits: 0 }).replace(/[\d\s]/g, '');
+
+// The amount with its currency sign, on the side where the language puts it: "$20", "20 €"
+function priceField(input) {
+  const field = document.createElement('span');
+  field.className = 'price';
+  const after = /^\d/.test((0).toLocaleString(ocLocale, { style: 'currency', currency: ocCurrency }));
+  field.classList.toggle('after', after);
+  field.append(...(after ? [input, currencySign()] : [currencySign(), input]));
+  return field;
 }
 
 function categoryCard(cat) {
@@ -134,19 +143,19 @@ function addForm() {
   form.id = 'add-form';
   form.hidden = true;
   form.noValidate = true;
-  const field = (id, key) => {
+  const field = (id, label) => {
     const input = document.createElement('input');
     input.id = id;
     input.type = 'text';
     input.maxLength = 50;
     input.autocomplete = 'off';
-    input.placeholder = ocMsg(key);
-    input.setAttribute('aria-label', ocMsg(key));
+    input.placeholder = label;
+    input.setAttribute('aria-label', label);
     return input;
   };
-  const one = field('add-one', 'p_one');
-  const many = field('add-many', 'p_many');
-  const price = field('add-price', 'p_newprice');
+  const one = field('add-one', ocMsg('p_one'));
+  const many = field('add-many', ocMsg('p_many'));
+  const price = field('add-price', ocMsg('p_newprice', currencySign()));
   price.inputMode = 'decimal';
   const submit = document.createElement('button');
   submit.type = 'submit';
@@ -163,12 +172,12 @@ function addForm() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = one.value.trim();
-    const usd = readNumber(price.value);
+    const amount = readNumber(price.value);
     if (!name) { one.focus(); flash(ocMsg('p_badname')); return; }
-    if (!(usd > 0)) { price.focus(); flash(ocMsg('p_badprice')); return; }
+    if (!(amount > 0)) { price.focus(); flash(ocMsg('p_badprice')); return; }
     submit.disabled = true; // a second press while saving would add it twice
     const { customItems = [] } = await chrome.storage.local.get('customItems');
-    customItems.push({ id: `mine${Date.now()}`, one: name, many: many.value.trim(), price: usd });
+    customItems.push({ id: `mine${Date.now()}`, one: name, many: many.value.trim(), price: amount, currency: ocCurrency });
     await chrome.storage.local.set({ customItems });
     await load();
     document.getElementById('add').focus();
@@ -184,17 +193,18 @@ document.getElementById('reset').addEventListener('click', async () => {
   flash(ocMsg('p_saved'));
 });
 
-load();
-
 // Minimum purchase amount
 const minInput = document.getElementById('min');
-chrome.storage.local.get(['minAmount'], ({ minAmount }) => {
-  minInput.value = fmt(typeof minAmount === 'number' ? minAmount : 20);
-});
+async function showMinimum() {
+  minInput.value = fmt(ocMinimum(await chrome.storage.local.get(['minAmount', 'minCurrency'])));
+  const row = minInput.closest('.item');
+  row.querySelector('.price')?.remove();
+  row.append(priceField(minInput));
+}
 minInput.addEventListener('change', async () => {
   const v = readNumber(minInput.value);
-  if (v >= 0) { minInput.value = fmt(v); await chrome.storage.local.set({ minAmount: v }); flash(ocMsg('p_saved')); }
-  else { minInput.value = 20; flash(ocMsg('p_badamount')); }
+  if (v >= 0) { minInput.value = fmt(v); await chrome.storage.local.set({ minAmount: v, minCurrency: ocCurrency }); flash(ocMsg('p_saved')); }
+  else { await showMinimum(); flash(ocMsg('p_badamount')); }
 });
 
 // Philanthropy mode: partial mixes giving in. Full shows only giving and none leaves it out, so the items that can't
@@ -230,3 +240,36 @@ onBox.addEventListener('change', async () => {
 document.getElementById('open-setup').addEventListener('click', () => {
   chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
 });
+
+// Language and currency. "Automatic" goes by the browser.
+const languageSelect = document.getElementById('language');
+const currencySelect = document.getElementById('currency');
+function fillMenus(currency) {
+  const own = chrome.i18n.getMessage('lang').replace('-', '_');
+  languageSelect.replaceChildren(new Option(ocMsg('p_auto', OC_LANGUAGES[own] || 'English'), ''),
+    ...Object.entries(OC_LANGUAGES).map(([id, name]) => new Option(name, id)));
+  languageSelect.value = ocLanguage || '';
+  const names = new Intl.DisplayNames([ocLocale || navigator.language], { type: 'currency' });
+  const called = (code) => { const name = names.of(code); return name.charAt(0).toUpperCase() + name.slice(1); };
+  currencySelect.replaceChildren(new Option(ocMsg('p_auto', OC_AUTO_CURRENCY), ''),
+    ...Object.keys(OC_PER_EUR).map((code) => [called(code), code]).sort((a, b) => a[0].localeCompare(b[0], ocLocale)).map(([name, code]) => new Option(name, code)));
+  currencySelect.value = OC_PER_EUR[currency] ? currency : '';
+}
+async function redraw() {
+  const { currency } = await chrome.storage.local.get('currency');
+  ocTranslatePage();
+  fillMenus(currency);
+  await Promise.all([load(), showMinimum()]);
+}
+languageSelect.addEventListener('change', async () => {
+  await ocPickLanguage(languageSelect.value || null);
+  await redraw();
+  flash(ocMsg('p_saved'));
+});
+currencySelect.addEventListener('change', async () => {
+  ocUseCurrency(currencySelect.value);
+  await chrome.storage.local.set({ currency: currencySelect.value || null });
+  await redraw();
+  flash(ocMsg('p_saved'));
+});
+Promise.all([ocReady, ocCurrencyReady]).then(redraw);

@@ -1,7 +1,7 @@
 // ETH transactions. Runs after content.js and uses its popup. Left out of the Chrome Web Store build.
 function ethCtx(usd, ethAmount, priceIsLive) {
-  const eth = ethAmount.toLocaleString(undefined, { maximumFractionDigits: 6 });
-  return { spendLabel: `Sending ${eth} ETH${priceIsLive ? '' : ' (price is a guess)'}`, amount: `About ${usdText(usd)}`, sendLabel: 'Hold to send', keepLabel: 'Keep my ETH', credit: priceIsLive ? 'ETH price powered by CoinGecko' : '' };
+  const eth = ethAmount.toLocaleString(ocLocale, { maximumFractionDigits: 6 });
+  return { spendLabel: `Sending ${eth} ETH${priceIsLive ? '' : ' (price is a guess)'}`, amount: `About ${ocShowUsd(usd)}`, sendLabel: 'Hold to send', keepLabel: 'Keep my ETH', credit: priceIsLive ? 'ETH price powered by CoinGecko' : '' };
 }
 
 // ETH transactions reported by inject.js
