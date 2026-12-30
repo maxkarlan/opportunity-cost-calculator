@@ -34,7 +34,7 @@ to go ahead while the other choice counts down and fades, keeping your money as 
 More than 50 comparisons across food, fun, things, travel, living and giving (`items.js`). Each popup
 shows one, drawn at random from everything that lands on a small count, skipping recent headlines.
 Giving comparisons (bed nets, malaria pills, deworming, wells and more) show their real count
-("1,500 kids dewormed for a year"), appear about one time in four, and carry a link to give the same
+("1,500 kids dewormed for a year"), appear about one time in four (every time in full philanthropy mode), and carry a link to give the same
 amount through GiveDirectly, which also calls off the purchase. Giving prices are rough ballparks.
 
 ## Languages
@@ -48,9 +48,13 @@ doesn't come first. The ETH parts are in English only.
 
 - On/off switch. The extension stays off until you agree on the page that opens after install
 - Minimum amount to ask about, in US dollars (default $20; applies to ETH too)
+- Philanthropy mode: partial (the default) shows giving about one time in four, full shows only giving. If every
+  giving item is turned off, full falls back to the everyday ones
 - Test mode: a badge shows which pay button and total it sees, and a recognized pay button or
   transaction never goes through
 - Which comparison items to use, and their prices
+- Your own items: a name, an optional plural and a price. They come up more often than the built-in ones, and,
+  like those, only when the amount buys a small number of them. Hidden in full philanthropy mode
 
 ## Limits
 

@@ -14,7 +14,7 @@ Opportunity Cost Calculator is a Chrome extension that pauses you before you pay
 ## What it saves, only in your browser
 
 - The amount and time of your latest purchase or donation, so a payment page that finishes it doesn't ask again. The next one replaces it. There is no spending history.
-- Your settings, and the comparisons you saw most recently.
+- Your settings, including any comparisons you add, and the comparisons you saw most recently.
 
 Removing the extension deletes all of this.
 

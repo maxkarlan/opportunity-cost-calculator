@@ -37,8 +37,8 @@ chrome.storage.onChanged.addListener((changes) => {
 
 function loadPopupData() {
   return new Promise((resolve) => {
-    chrome.storage.local.get(['itemOverrides', 'recentItems'], (stored) => {
-      resolve({ items: eggResolveItems(stored && stored.itemOverrides), recent: (stored && stored.recentItems) || [] });
+    chrome.storage.local.get(['itemOverrides', 'recentItems', 'givingMode', 'customItems'], (stored) => {
+      resolve({ items: eggResolveItems(stored && stored.itemOverrides, stored && stored.givingMode, stored && stored.customItems), recent: (stored && stored.recentItems) || [] });
     });
   });
 }

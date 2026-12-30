@@ -14,7 +14,8 @@ When you press the final pay button on a checkout, a popup puts the amount besid
 - Stays out of the way when you're donating
 - Works on Klarna, Affirm, Afterpay, Zip and Sezzle pages, and shows the whole cost instead of one installment
 - Reads 30 currencies, including US, Canadian and Australian dollars, pounds, euros and yen
-- More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off or set your own prices
+- More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off, set your own prices, or add your own
+- Philanthropy mode: mix in what your money could do for others about one time in four, or see it every time
 - Set the smallest amount you want to be asked about
 - Your amounts and settings stay in your browser. No account, no ads
 

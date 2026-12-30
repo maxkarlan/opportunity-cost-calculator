@@ -6,6 +6,7 @@
 // evaluators and water charities. Every price is editable in the toolbar popup.
 // Names are in _locales/ (c_give, c_food, ...), as are translations of the items (i_egg, i_coffee, ...)
 const EGG_CATEGORIES = [
+  { id: 'mine' }, // added by the user in settings, saved as customItems: [{ id, one, many, price }]
   { id: 'give' },
   { id: 'food' },
   { id: 'fun' },
@@ -21,10 +22,10 @@ const EGG_DEFAULT_ITEMS = [
   { id: 'deworm1',   cat: 'give', whole: true, emoji: '💊', one: 'kid dewormed for a year',                           many: 'kids dewormed for a year',                             price: 1 },
   { id: 'vitamina',  cat: 'give', whole: true, emoji: '🧡', one: 'kid given vitamin A for a year',                    many: 'kids given vitamin A for a year',                      price: 2 },
   { id: 'bednet',    cat: 'give', whole: true, emoji: '🛏️', one: 'malaria bed net',                                   many: 'malaria bed nets',                                     price: 6 },
-  { id: 'smc1',      cat: 'give', whole: true, emoji: '🦟', one: 'kid given malaria pills for a rainy season',        many: 'kids given malaria pills for a rainy season',      price: 7 },
+  { id: 'smc1',      cat: 'give', whole: true, emoji: '🦟', one: 'kid given malaria-prevention pills',                many: 'kids given malaria-prevention pills',                  price: 7 },
   { id: 'cataract',  cat: 'give', whole: true, emoji: '👁️', one: 'sight-restoring cataract surgery',                  many: 'sight-restoring cataract surgeries',                   price: 100 },
   { id: 'cleft',     cat: 'give', whole: true, emoji: '🙂', one: 'cleft-repair surgery for a kid',                    many: 'cleft-repair surgeries for kids',                      price: 400 },
-  { id: 'cash',      cat: 'give', whole: true, emoji: '🤝', one: 'one-time cash grant for a family in extreme poverty', many: 'one-time cash grants for families in extreme poverty', price: 1000 },
+  { id: 'cow',       cat: 'give', whole: true, emoji: '🐄', one: 'dairy cow for a family in poverty',                 many: 'dairy cows for families in poverty',                   price: 500 },
   { id: 'life',      cat: 'give', whole: true, emoji: '❤️', one: "kid's life saved, by charity evaluators' estimates", many: "kids' lives saved, by charity evaluators' estimates", price: 5000 },
   { id: 'well',      cat: 'give', whole: true, emoji: '💧', one: 'clean-water well for a village',                    many: 'clean-water wells for villages',                       price: 10000 },
 
@@ -88,12 +89,20 @@ const EGG_TARGET_COUNT = 4;
 const EGG_MIN_COUNT = 1.5;
 const EGG_MAX_COUNT = 12;
 const EGG_GIVE_WEIGHT = 1;            // giving items are equally likely among themselves
+const EGG_MINE_WEIGHT = 3;            // something you added yourself comes up more often than a built-in item
 const EGG_GIVE_HEADLINE_RATE = 0.25; // how often the headline is a giving comparison
 
+// The built-in items plus the user's own
+function eggAllItems(custom) {
+  return [...(custom || []).map((i) => ({ ...i, cat: 'mine' })), ...EGG_DEFAULT_ITEMS];
+}
+
 // Merge user overrides ({ [id]: { price, enabled } }) into the default list.
-function eggResolveItems(overrides) {
+// Philanthropy mode: 'full' keeps only giving, unless every giving item is turned off; anything else
+// is partial, the usual mix.
+function eggResolveItems(overrides, givingMode, custom) {
   overrides = overrides || {};
-  return EGG_DEFAULT_ITEMS.map((item) => {
+  const on = eggAllItems(custom).map((item) => {
     const o = overrides[item.id] || {};
     return {
       ...item,
@@ -101,6 +110,8 @@ function eggResolveItems(overrides) {
       enabled: o.enabled !== false
     };
   }).filter((i) => i.enabled);
+  const giving = on.filter((i) => i.cat === 'give');
+  return givingMode === 'full' && giving.length ? giving : on;
 }
 
 function eggWeightedPick(list, rnd) {
@@ -129,7 +140,7 @@ function eggPickComparison(usd, items, recent, rnd) {
     const give = item.cat === 'give';
     // Giving has no "too many": 1,500 kids is as good a comparison as 6 surgeries
     const score = count < 1 ? 99 : give ? 0 : Math.abs(Math.log(count / EGG_TARGET_COUNT));
-    return { item, count, score, weight: give ? EGG_GIVE_WEIGHT : Math.exp(-1.5 * score) };
+    return { item, count, score, weight: give ? EGG_GIVE_WEIGHT : Math.exp(-1.5 * score) * (item.cat === 'mine' ? EGG_MINE_WEIGHT : 1) };
   });
 
   const affordable = all.filter((c) => c.count >= 1).sort((a, b) => a.score - b.score);
@@ -185,6 +196,7 @@ function eggFormatCount(count) {
 // "nights in a London hotel" with its number in front, or wherever the language puts it: translations
 // are "one|many", and '#' marks the number when it doesn't come first ("ロンドンのホテル #泊").
 function eggPhrase(item, n, count) {
+  if (item.cat === 'mine') return count <= 1 ? `${n} ${item.one}` : item.many ? `${n} ${item.many}` : `${n} × ${item.one}`;
   const [one, many] = (ocMsg(`i_${item.id}`) || `${item.one}|${item.many}`).split('|');
   const half = Math.round(count * 2) / 2;
   const single = half === 1 || half === 0.5 || new Intl.PluralRules(OC_LANG).select(half) === 'one'; // French: "1½ nuit"
@@ -199,6 +211,7 @@ function eggText({ item, count }) {
 
 // For the settings list: "Night in a London hotel"
 function eggName(item) {
+  if (item.cat === 'mine') return item.one; // as typed
   const text = ocMsg(`i_${item.id}`) || item.one;
   const name = text.includes('#') ? text.replace('#', '1') : text.split('|')[0];
   return name.charAt(0).toUpperCase() + name.slice(1);
