@@ -13,13 +13,13 @@ transactions and ordinary online purchases.
    `loadPaymentData`, Apple Pay's `ApplePaySession.begin`. These carry the exact total.
 3. **Checkout buttons** (`detect.js`): the final pay button on Amazon, Shopify, Stripe and PayPal
    checkouts, plus a generic detector (a button like "Place order for $49.99" or "Complete booking" on a payment
-   page with a dollar total). Vaguer wording such as "Book now" counts only when a card form is on the page.
+   page with a total). Vaguer wording such as "Book now" counts only when a card form is on the page.
 4. **Pay-later pages** (`detect.js`): the final button on Klarna, Affirm, Afterpay, Clearpay, Zip and Sezzle. The
    amount is the whole plan ("4 payments of $25" is $100). If you just held to pay for the same purchase
    at the shop, it doesn't ask or count it again.
 
 A checkout inside a small embedded frame asks the top page to show the popup (`background.js` relays).
-It fails open: no button, no dollar total, or any error lets the spend through.
+It fails open: no button, no total, or any error lets the spend through.
 
 ## The nudge
 
