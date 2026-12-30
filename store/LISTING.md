@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Text to paste into the developer dashboard.
+Text to paste into the developer dashboard. Upload the zip that `node store/build.js` makes: it leaves out everything to do with crypto.
 
 ## Store listing
 
@@ -8,16 +8,15 @@ Text to paste into the developer dashboard.
 
 Right before you spend, see what else that money buys.
 
-When you press the final pay button on a checkout, or send ETH from a wallet, a popup puts the amount beside something you can picture: $1,500, or 5 nights in a London hotel. Which would you rather have? You can keep your money, or press and hold to go ahead.
+When you press the final pay button on a checkout, a popup puts the amount beside something you can picture: $1,500, or 5 nights in a London hotel. Which would you rather have? You can keep your money, or press and hold to go ahead.
 
-- Works on Amazon, Shopify, Stripe and PayPal checkouts, Apple Pay and Google Pay, and many other pages with a pay button and a US dollar total
-- Works with ETH sent from browser wallets, on Ethereum and layer-2 networks that use ETH
+- Works on Amazon, Shopify, Stripe and PayPal checkouts, Apple Pay and Google Pay, and many other stores, bookings, tickets, food orders, subscriptions and donations that show a US dollar total
 - More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off or set your own prices
 - Set the smallest amount you want to be asked about
 - Shows what you've gone ahead with in the last 30 days
 - Your amounts and settings stay in your browser. No account, no ads
 
-US dollars only. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough estimates. Not affiliated with any store, wallet, payment service or charity named here. ETH price powered by CoinGecko.
+US dollars only. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough estimates. Not affiliated with any store, payment service or charity named here.
 
 **Category:** Tools
 **Language:** English
@@ -27,11 +26,9 @@ US dollars only. Some checkouts won't be recognized, and those go through as nor
 
 **Single purpose:** Shows what else an amount of money buys at the moment you are about to spend it.
 
-**storage:** Saves your settings, the last ETH price, recently shown comparisons, and the amount and time of spends you go ahead with, for the 30-day total. All of it stays in the browser.
+**storage:** Saves your settings, recently shown comparisons, and the amount and time of spends you go ahead with, for the 30-day total. All of it stays in the browser.
 
-**Host permission, api.coingecko.com:** Gets the current ETH price in US dollars when you are about to send ETH.
-
-**Content scripts on all sites:** A purchase can happen on any website, so the extension has to look for a final pay button and order total wherever you shop. Two scripts run in the page's own context because browser payment sheets and crypto wallets can only be paused there. Nothing runs until the user agrees on the first-run page.
+**Content scripts on all sites:** A purchase can happen on any website, so the extension has to look for a final pay button and order total wherever you shop. One script runs in the page's own context because browser payment sheets can only be paused there. Nothing runs until the user agrees on the first-run page.
 
 **Remote code:** No.
 

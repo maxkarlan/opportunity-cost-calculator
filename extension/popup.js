@@ -87,7 +87,7 @@ chrome.storage.local.get(['minAmount', 'spendLog', 'sentLog'], ({ minAmount, spe
   const recent = spendLog.filter((e) => e.t > cutoff);
   const total = recent.reduce((sum, e) => sum + e.usd, 0);
   document.getElementById('spent').textContent = recent.length
-    ? `Last 30 days: ${total.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })} across ${recent.length} time${recent.length === 1 ? '' : 's'} you held to pay or send.`
+    ? `Last 30 days: ${total.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })} across ${recent.length} time${recent.length === 1 ? '' : 's'} you went ahead.`
     : 'Nothing held through yet.';
 });
 minInput.addEventListener('change', async () => {

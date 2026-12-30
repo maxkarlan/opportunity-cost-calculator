@@ -27,18 +27,18 @@
   <main>
     <img src="icons/icon128.png" width="64" height="64" alt="">
     <h1>See what else that money buys, right before you spend it</h1>
-    <p>When you press the final pay button on a checkout, or send ETH from a wallet, a popup shows the amount as something you can picture. You can keep your money, or hold a button to go ahead.</p>
+    <p>When you press the final pay button on a checkout<!-- eth-only -->, or send ETH from a wallet<!-- /eth-only -->, a popup shows the amount as something you can picture. You can keep your money, or hold a button to go ahead.</p>
 
     <h2>What it reads and saves</h2>
     <ul>
       <li><b>Pages you visit.</b> It looks for a pay button and an order total, so it has to run on every site. It does not save which sites you visit or read your card details.</li>
-      <li><b>ETH transactions.</b> It reads the amount and network when a site asks your wallet to send.</li>
-      <li><b>Amounts you go ahead with.</b> It saves the amount and time in this browser, to show your 30-day total.</li>
+<!-- eth-only -->      <li><b>ETH transactions.</b> It reads the amount and network when a site asks your wallet to send.</li>
+<!-- /eth-only -->      <li><b>Amounts you go ahead with.</b> It saves the amount and time in this browser, to show your 30-day total.</li>
       <li><b>Your settings.</b> Also saved only in this browser.</li>
     </ul>
 
     <h2>What leaves your browser</h2>
-    <p>When you're about to send ETH, it asks CoinGecko for the current ETH price. That request doesn't include your amount, wallet or the site, though CoinGecko sees your IP address as any website does. If you click a link to give through GiveDirectly, the amount is in that link. Nothing is sent to the developer or sold.</p>
+    <p><!-- eth-only -->When you're about to send ETH, it asks CoinGecko for the current ETH price. That request doesn't include your amount, wallet or the site, though CoinGecko sees your IP address as any website does. <!-- /eth-only -->If you click a link to give through GiveDirectly, the amount is in that link. Nothing is sent to the developer or sold.</p>
 
     <div class="actions">
       <button id="agree">Agree and turn on</button>

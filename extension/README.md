@@ -12,7 +12,8 @@ transactions and ordinary online purchases.
 2. **Browser payment sheets** (`main-world.js`): `PaymentRequest.show`, Google Pay's
    `loadPaymentData`, Apple Pay's `ApplePaySession.begin`. These carry the exact total.
 3. **Checkout buttons** (`detect.js`): the final pay button on Amazon, Shopify, Stripe and PayPal
-   checkouts, plus a generic detector (a button like "Place order" on a payment page with a dollar total).
+   checkouts, plus a generic detector (a button like "Place order for $49.99" or "Complete booking" on a payment
+   page with a dollar total). Vaguer wording such as "Book now" counts only when a card form is on the page.
 
 A checkout inside a small embedded frame asks the top page to show the popup (`background.js` relays).
 It fails open: no button, no dollar total, or any error lets the spend through.
@@ -48,3 +49,10 @@ amount through GiveDirectly, which also calls off the purchase. Giving prices ar
 ## Install
 
 chrome://extensions → Developer mode → Load unpacked → select this folder.
+
+## ETH and privacy
+
+This applies only when installed from source. When a site asks your wallet to send, the extension reads
+the amount and network. When you're about to send ETH it asks CoinGecko for the price; the request
+doesn't include your amount, wallet or the site, but CoinGecko sees your IP address.
+Everything else is in the [privacy policy](../PRIVACY.md).

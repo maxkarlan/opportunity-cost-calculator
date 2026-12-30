@@ -38,7 +38,8 @@
       "js": [
         "items.js",
         "detect.js",
-        "content.js"
+        "content.js",
+        "eth.js"
       ],
       "run_at": "document_start",
       "all_frames": true

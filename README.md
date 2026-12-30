@@ -1,10 +1,10 @@
 # Opportunity Cost Calculator
 
-An opportunity cost calculator for EVM transactions: a Chrome extension (Manifest V3) that steps in before your wallet sends a transaction and tells you what else that money buys, in units small enough to feel: "3 nice dinners for two", not "6,000 eggs".
+A Chrome extension (Manifest V3) that steps in right before you spend and tells you what else that money buys, in units small enough to feel: "3 nice dinners for two", not "6,000 eggs".
 
-![The popup over a sample checkout: send 0.12 ETH, or have 3 nice dinners for two](store/screenshot-2.png)
+![The popup over a sample checkout: $1,500, or 5 nights in a London hotel](store/screenshot-1.png)
 
-It also covers ordinary online checkouts (Amazon, Shopify, Stripe, PayPal, Apple Pay, Google Pay and most pages with a pay button and a dollar total). See [extension/README.md](extension/README.md) and the [privacy policy](PRIVACY.md).
+It covers online checkouts (Amazon, Shopify, Stripe, PayPal, Apple Pay, Google Pay and most pages with a pay button and a dollar total). This version, installed from source, also covers ETH sent from a browser wallet; the Chrome Web Store version leaves that out. See [extension/README.md](extension/README.md) and the [privacy policy](PRIVACY.md).
 
 ## Install
 
@@ -21,6 +21,10 @@ It also covers ordinary online checkouts (Amazon, Shopify, Stripe, PayPal, Apple
 - Click the toolbar icon to turn comparison items on or off and set your own prices.
 
 Everything runs locally; the only network request is the ETH price.
+
+## Chrome Web Store build
+
+`node store/build.js` writes `dist/store/` and a zip of it, without the crypto parts: `inject.js`, `eth.js`, `eth-background.js`, the CoinGecko permission, and anything marked `eth-only`.
 
 ## License
 

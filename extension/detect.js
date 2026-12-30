@@ -29,8 +29,16 @@ function ocVisible(el) {
   return s.visibility !== 'hidden' && s.display !== 'none';
 }
 
-// Button wording that means "charge me now" (not "go to checkout" or "add to cart")
-const OC_PAY_TEXT = /^(place (your |my )?order( (and|&) pay)?|pay( now| securely| with card)?|pay (us)?\$\s?[\d,.]+( now)?|complete (purchase|order|payment|my order|my purchase)|submit (order|payment)|confirm (order|purchase|payment|(and|&) pay)|purchase|buy now with 1-click|order (now|and pay)|subscribe( now)?|start (subscription|membership)|donate( now)?)$/i;
+// Button wording that means "charge me now" (not "go to checkout" or "add to cart").
+// A trailing amount ("Place order for $49.99") is cut off before matching.
+const OC_PAY_TEXT = /^(place (your |my )?order( (and|&) pay)?|pay( now| securely| with card| in full| (your |the )?(deposit|balance|total))?|(make|submit|complete|confirm) (a |your |my )?payment|(complete|submit|confirm|finish|finali[sz]e|send) (your |my |the )?(order|purchase|checkout)|(confirm|agree|finish|book|order|reserve|subscribe|review) (and|&) (pay|purchase|buy)|(confirm|request to book) (and|&) pay|purchase( now| tickets?)?|buy now with 1-click|order now|(complete|confirm) (your |my |the )?(booking|reservation|trip|donation|pledge)|subscribe( now)?|start (subscription|membership)|(donate|give|pledge)( now)?)$/i;
+// Wording that is just as common on pages where nothing is charged yet. These only count
+// when card fields or an embedded card form are on the page.
+const OC_MAYBE_PAY_TEXT = /^(buy( now| tickets?)?|book( now| it| (my |your )?(flight|trip|stay|room))?|reserve( now)?|request to book|upgrade( now)?|join( now)?|confirm( plan| subscription)?|get tickets|submit)$/i;
+
+function ocPayWords(text) {
+  return text.replace(/[\s:•·|(–—-]*(\bfor\s+)?(US\s*)?\$\s?[\d,.]+\)?( USD)?( now)?$/i, '').trim();
+}
 
 const OC_ADAPTERS = [
   {
@@ -71,11 +79,18 @@ function ocClickable(start) {
   return start && start.closest ? start.closest('button, input[type="submit"], input[type="button"], input[type="image"], [role="button"], a.btn, a.button') : null;
 }
 
+// Card fields, or a payment company's embedded card form
+function ocCardForm() {
+  return !!document.querySelector('input[autocomplete^="cc-"], input[name*="cardnumber" i], input[name*="card_number" i], input[id*="cardnumber" i]')
+    || !!document.querySelector(['js.stripe.com', 'braintree', 'adyen', 'squareup', 'squarecdn', 'paypal.com', 'checkout.shopifycs.com', 'checkout.com', 'cybersource',
+      'spreedly', 'worldpay', 'authorize.net', 'recurly', 'chargebee'].map((host) => `iframe[src*="${host}"]`).join(',') + ',iframe[name^="__privateStripeFrame"]');
+}
+
 // Does this page look like a payment step? (keeps the generic detector off ordinary pages)
 function ocCheckoutContext() {
-  if (document.querySelector('input[autocomplete^="cc-"], input[name*="cardnumber" i], input[name*="card_number" i], input[id*="cardnumber" i]')) return true;
-  if (document.querySelector('iframe[src*="js.stripe.com"], iframe[src*="braintree"], iframe[src*="adyen"], iframe[src*="squareup"], iframe[src*="paypal.com"], iframe[name^="__privateStripeFrame"], iframe[src*="checkout.shopifycs.com"]')) return true;
-  return /checkout|payment|billing|place-?order|\/pay\b|\/order\b|\/buy\b|\/spc\b/i.test(location.pathname + location.search);
+  return ocCardForm()
+    || /^(checkout|pay|payments?|secure|buy|book|booking)\./i.test(location.hostname)
+    || /checkout|payment|billing|place-?order|\/pay\b|\/order\b|\/buy\b|\/spc\b|\/book(ing)?s?\b|reservation|\/donate\b/i.test(location.pathname + location.search);
 }
 
 // Returns the purchase button for a click target, or null.
@@ -92,14 +107,17 @@ function ocFindPurchaseButton(target) {
   const text = ocText(el);
   if (!text || text.length > 48) return null;
   if (adapter && adapter.buttonText.test(text)) return el;
-  if (OC_PAY_TEXT.test(text) && ocCheckoutContext()) return el;
+  const words = ocPayWords(text);
+  if (!words) return null;
+  if (OC_PAY_TEXT.test(words) && ocCheckoutContext()) return el;
+  if (OC_MAYBE_PAY_TEXT.test(words) && ocCardForm()) return el;
   return null;
 }
 
 // Label wording for the final amount, best first. "Subtotal" never counts.
 const OC_TOTAL_LABELS = [
-  /^(order|grand|payment) total\b/i,
-  /^(total (due|to pay|amount|price|charge|payment)|amount (due|to pay)|you('ll)? pay|total today|due today|today'?s total|estimated total|total \(.*\))\b/i,
+  /^(order|grand|payment|trip|booking|reservation|donation) total\b/i,
+  /^(total (due|to pay|amount|price|charge|payment)|amount (due|to pay)|you('ll)? pay|total today|due (today|now)|today'?s total|estimated total|total \(.*\))\b/i,
   /^total\b/i
 ];
 

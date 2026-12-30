@@ -43,7 +43,7 @@
 </head>
 <body>
   <h1>Opportunity Cost</h1>
-  <p class="sub">Before you send ETH or pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
+  <p class="sub">Before you <!-- eth-only -->send ETH or <!-- /eth-only -->pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
   <p class="sub" id="setup" hidden>It's off until you <button id="open-setup">finish setup</button>.</p>
   <div class="list">
     <label class="item"><input type="checkbox" id="on"><span class="name">On</span></label>
@@ -58,7 +58,7 @@
     <span id="status">Saved</span>
     <button id="reset">Reset</button>
   </div>
-  <p class="credit">ETH price <a href="https://www.coingecko.com" target="_blank" rel="noopener">powered by CoinGecko</a></p>
+  <!-- eth-only --><p class="credit">ETH price <a href="https://www.coingecko.com" target="_blank" rel="noopener">powered by CoinGecko</a></p><!-- /eth-only -->
   <script src="items.js"></script>
   <script src="popup.js"></script>
 </body>
