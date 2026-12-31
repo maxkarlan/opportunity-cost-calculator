@@ -1,29 +1,64 @@
 {
   "manifest_version": 3,
   "name": "Opportunity Cost Calculator",
-  "version": "2.5",
-  "description": "Before you send ETH or pay for something online, shows what else that money buys, in units small enough to feel",
-  "permissions": ["storage", "alarms"],
-  "host_permissions": ["https://api.coingecko.com/*"],
+  "version": "2.6",
+  "default_locale": "en",
+  "description": "__MSG_appDesc__",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.coingecko.com/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["inject.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "inject.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["<all_urls>"],
-      "js": ["main-world.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "main-world.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN",
       "all_frames": true
     },
     {
-      "matches": ["<all_urls>"],
-      "js": ["items.js", "detect.js", "content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "i18n.js",
+        "items.js",
+        "money.js",
+        "words.js",
+        "detect.js",
+        "donation.js",
+        "content.js",
+        "eth.js"
+      ],
       "run_at": "document_start",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://secure.givewell.org/*",
+        "https://www.malariaconsortium.org/*",
+        "https://donate.poverty-action.org/*"
+      ],
+      "js": [
+        "give-fill.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "background": {
@@ -31,6 +66,16 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Opportunity Cost Calculator"
+    "default_title": "Opportunity Cost Calculator",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   }
 }

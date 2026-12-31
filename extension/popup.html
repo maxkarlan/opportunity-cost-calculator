@@ -4,56 +4,98 @@
   <meta charset="utf-8">
   <style>
     :root {
-      --bg: #fff; --fg: #111; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0,0,0,.07);
-      --field: transparent; --field-hover: rgba(0,0,0,.04); --accent: #111;
+      --bg: #f4f4f3; --card: #fff; --fg: #111; --muted: #6b6b6b; --faint: #a3a3a3; --line: rgba(0,0,0,.07);
+      --field: rgba(0,0,0,.045); --track: #d4d4d2; --go: #10b981; --accent: #111;
       color-scheme: light dark;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #1a1a1a; --fg: #f2f2f2; --muted: #a0a0a0; --faint: #6e6e6e; --line: rgba(255,255,255,.08);
-        --field-hover: rgba(255,255,255,.06); --accent: #f2f2f2; }
+      :root { --bg: #161616; --card: #222; --fg: #f2f2f2; --muted: #a0a0a0; --faint: #737373; --line: rgba(255,255,255,.08);
+        --field: rgba(255,255,255,.07); --track: #4a4a4a; --accent: #f2f2f2; }
     }
     * { box-sizing: border-box; }
-    body { width: 340px; margin: 0; padding: 16px 16px 12px; background: var(--bg); color: var(--fg);
+    body { width: 340px; margin: 0; padding: 14px 12px 10px; background: var(--bg); color: var(--fg);
       font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-    h1 { font-size: 14px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
-    .sub { color: var(--muted); margin: 0 0 12px; text-wrap: pretty; }
-    .list { border-top: 1px solid var(--line); }
-    .item { display: flex; align-items: center; gap: 10px; height: 34px; border-bottom: 1px solid var(--line); cursor: default; }
-    .item input[type=checkbox] { margin: 0; accent-color: var(--accent); cursor: pointer; }
-    .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 120ms ease; }
+    header { display: flex; align-items: center; gap: 10px; margin: 0 4px 10px; }
+    header img { display: block; width: 40px; height: 40px; margin: -4px -4px -4px -5px; } /* the image has a clear border */
+    h1 { flex: 1; font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); margin: 0 4px 12px; text-wrap: pretty; }
+    .card { margin: 0 0 10px; padding: 0 12px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+    .item { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 0; cursor: default; }
+    .item + .item, .item + .own, summary + * { border-top: 1px solid var(--line); }
+    input[type=checkbox] { width: 15px; height: 15px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+    .name { flex: 1; overflow-wrap: anywhere; transition: color 120ms ease; }
     .item.off .name { color: var(--faint); }
-    .cat { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 14px 0 6px; border-bottom: 1px solid var(--line); }
-    .price { display: flex; align-items: center; color: var(--faint); font-variant-numeric: tabular-nums; }
-    .price input { width: 72px; height: 24px; padding: 0 6px; border: 0; border-radius: 5px; background: var(--field);
-      color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; text-align: right; outline: none;
-      -moz-appearance: textfield; transition: background-color 120ms ease; }
-    .price input::-webkit-inner-spin-button, .price input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    .price input:hover { background: var(--field-hover); }
-    .price input:focus { background: var(--field-hover); box-shadow: inset 0 0 0 1px var(--faint); }
+
+    input.switch { appearance: none; position: relative; width: 34px; height: 20px; border-radius: 10px; background: var(--track);
+      transition: background-color 150ms ease; }
+    input.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+    input.switch:checked { background: var(--go); }
+    input.switch:checked::after { transform: translateX(14px); }
+    input.switch:disabled { opacity: .5; cursor: default; }
+
+    summary { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 600; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary .count { margin-left: auto; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+    summary::after { content: ''; width: 6px; height: 6px; margin: -3px 3px 0 2px; border: solid var(--faint); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+    details[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+
+    .price { display: flex; align-items: center; padding: 0 7px; border-radius: 7px; background: var(--field); color: var(--faint);
+      font-variant-numeric: tabular-nums; cursor: text; }
+    .price input { field-sizing: content; min-width: 7px; max-width: 84px; height: 25px; padding: 0 0 0 1px; border: 0; background: none;
+      color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; text-align: right; outline: none; }
+    .price.after input { padding: 0 3px 0 0; }
     .item.off .price input { color: var(--faint); }
-    .footer { display: flex; justify-content: space-between; align-items: center; height: 28px; margin-top: 8px; font-size: 12px; }
+    select { height: 25px; max-width: 170px; padding: 0 3px; border: 0; border-radius: 7px; background: var(--field); color: var(--fg); font: inherit; cursor: pointer; }
+    option { background: var(--card); }
+    .price:focus-within, #add-form input:focus { box-shadow: 0 0 0 1.5px var(--faint); }
+    :is(button, select, summary, input[type=checkbox]):focus-visible { outline: 2px solid #4b8bf5; outline-offset: 2px; border-radius: 6px; }
+    input.switch:focus-visible { border-radius: 10px; }
+
+    .full .everyday, .none .giving { display: none; }
+    .remove { width: 20px; margin: 0 -6px 0 -4px; font-size: 15px; line-height: 1; }
+    .add { min-height: 38px; }
+    #add-form { padding: 10px 0 12px; display: grid; gap: 6px; }
+    #add-form[hidden] { display: none; }
+    #add-form input { width: 100%; height: 30px; padding: 0 9px; border: 0; border-radius: 7px; background: var(--field); color: var(--fg); font: inherit; outline: none; }
+    #add-form .row { display: flex; align-items: center; gap: 12px; }
+    #add-form .row input { width: 110px; margin-right: auto; }
+    #add-form button[type=submit] { color: var(--fg); font-weight: 600; }
+    .footer { display: flex; justify-content: space-between; align-items: center; height: 24px; margin: 0 4px; font-size: 12px; }
+    #open-setup { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+    .credit { font-size: 14px; color: var(--muted); margin: 10px 4px 0; }
+    .credit a { color: inherit; }
     #status { color: var(--muted); opacity: 0; transition: opacity 150ms ease; }
     #status.show { opacity: 1; }
     button { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; padding: 0; }
     @media (hover: hover) { button:hover { color: var(--fg); } }
+    @media (prefers-reduced-motion: reduce) { input.switch::after { transition: none; } }
   </style>
 </head>
 <body>
-  <h1>Opportunity Cost</h1>
-  <p class="sub">Before you send ETH or pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
-  <div class="list">
-    <label class="item"><span class="name">Only ask about amounts over</span><span class="price">$<input id="min" type="text" inputmode="decimal" aria-label="Minimum purchase in USD"></span></label>
+  <header>
+    <img src="icons/icon128.png" alt="">
+    <h1>Opportunity Cost</h1>
+    <input type="checkbox" class="switch" id="on" data-i18n-label="p_on" aria-label="On">
+  </header>
+  <p class="sub" data-i18n="p_sub">Before you pay for something online, you'll see it measured in whichever of these gives a number you can picture.</p>
+  <p class="sub" id="setup" hidden><span data-i18n="p_off">It's off for now.</span> <button id="open-setup" data-i18n="p_setup">Finish setup</button></p>
+  <div class="card">
+    <label class="item"><span class="name" data-i18n="p_min">Ask when over</span><span class="price">$<input id="min" type="text" inputmode="decimal"></span></label>
+    <label class="item"><span class="name" data-i18n="p_mode">Philanthropy mode</span><select id="mode"><option value="none" data-i18n="p_none">None (never)</option><option value="partial" data-i18n="p_partial">Partial (1 in 2)</option><option value="full" data-i18n="p_full">Full (always)</option></select></label>
+    <label class="item"><span class="name" data-i18n="p_currency">Currency</span><select id="currency"></select></label>
+    <label class="item"><span class="name" data-i18n="p_language">Language</span><select id="language"></select></label>
+    <label class="item"><span class="name" data-i18n="p_test">Test mode: show what it sees, buy nothing</span><input type="checkbox" class="switch" id="test"></label>
   </div>
-  <div class="list" style="border-top:0">
-    <label class="item"><input type="checkbox" id="test"><span class="name">Test mode: show what it sees, buy nothing</span></label>
-  </div>
-  <p class="sub" id="spent" style="margin:10px 0 12px"></p>
-  <div class="list" id="items"></div>
+  <div id="items"></div>
   <div class="footer">
-    <span id="status">Saved</span>
-    <button id="reset">Reset</button>
+    <span id="status" role="status"></span>
+    <button id="reset" data-i18n="p_reset">Reset</button>
   </div>
+  <!-- eth-only --><p class="credit">ETH price <a href="https://www.coingecko.com" target="_blank" rel="noopener">powered by CoinGecko</a></p><!-- /eth-only -->
+  <script src="i18n.js"></script>
   <script src="items.js"></script>
+  <script src="money.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
