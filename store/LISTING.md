@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Text to paste into the developer dashboard. Upload the zip that `node store/build.js` makes: it leaves out everything to do with crypto.
+Text to paste into the developer dashboard. Don't list shops, payment brands, languages or currencies in any description: the store rejected 2.6 for that as keyword spam. Upload the zip that `node store/build.js` makes: it leaves out everything to do with crypto.
 
 ## Store listing
 
@@ -10,17 +10,16 @@ Right before you spend, see what else that money buys.
 
 When you press the final pay button on a checkout, a popup puts the amount beside something you can picture: $1,500, or 5 nights in a London hotel. Which would you rather have? You can keep your money, or press and hold to go ahead.
 
-- Works on Amazon, Shopify, Stripe and PayPal checkouts, Apple Pay and Google Pay, and many other stores, bookings, tickets, food orders and subscriptions that show a total
+- Works on many online checkouts that show a total
+- With pay-later plans, shows the whole cost instead of one installment
 - Stays out of the way when you're donating
-- Works on Klarna, Affirm, Afterpay, Zip and Sezzle pages, and shows the whole cost instead of one installment
-- Reads 30 currencies, including US, Canadian and Australian dollars, pounds, euros and yen
-- Pick your own language and currency, or let it follow your browser
-- More than 50 comparisons across food, fun, things, travel, living and giving. Turn any off, set your own prices, or add your own
-- Philanthropy mode: mix in what your money could do for others about half the time, see it every time, or turn it off. Each of these links to a charity's own donation page: GiveWell's top charities, Evidence Action or Innovations for Poverty Action
-- Set the smallest amount you want to be asked about
+- Choose from more than 50 comparisons, set your own prices, or add your own
+- Philanthropy mode: see what the same amount could do for others about half the time, every time, or never, with a link to give to a charity instead
+- Set the smallest purchase you want to be asked about
+- Pick your language and currency, or let it follow your browser
 - Your amounts and settings stay in your browser. No account, no ads
 
-Available in English, Spanish, French, German, Italian, Brazilian Portuguese, Dutch and Japanese, and recognizes checkouts in those languages. Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough US estimates, and other currencies are converted at approximate rates. Not affiliated with any store, payment service or charity named here.
+Some checkouts won't be recognized, and those go through as normal. Comparison prices are rough US estimates, and other currencies are converted at approximate rates. Not affiliated with the charities it links to.
 
 **Category:** Tools
 **Language:** English, plus the descriptions in [LISTING-translations.md](LISTING-translations.md)
